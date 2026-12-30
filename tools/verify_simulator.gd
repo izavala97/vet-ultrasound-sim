@@ -15,6 +15,7 @@ func _verify() -> void:
 		push_error("The configured main scene cannot be loaded.")
 		quit(1)
 		return
+	assert(_verify_authored_scene(startup))
 	var sim: Main = startup.instantiate()
 	root.add_child(sim)
 	await process_frame
@@ -28,6 +29,9 @@ func _verify() -> void:
 		await process_frame
 		var patient := sim.patient
 		assert(patient.profile == profile)
+		if profile == Patient.Profile.COLLIE:
+			assert(_verify_head_support(patient))
+			assert(_verify_skin(patient))
 		var torso_px := patient.camera.unproject_position(Vector3.RIGHT * Patient.BODY.x).distance_to(
 			patient.camera.unproject_position(Vector3.LEFT * Patient.BODY.x))
 		assert(is_equal_approx(torso_px, 2 * Patient.BODY.x * patient.cm_per_unit * Main.VIEW.size.x / Patient.VIEW_CM))
@@ -36,11 +40,11 @@ func _verify() -> void:
 		for i in Patient.NAMES.size():
 			sim.target.selected = i
 			sim._locate()
-			var center: Vector3 = Patient.CENTERS[i]
+			var center: Vector3 = patient.centers[i]
 			var offset := center - patient.contact
 			assert(offset.normalized().is_equal_approx(patient.beam))
 			assert(offset.length() < sim.scan.get_shader_parameter("depth"))
-			assert(is_equal_approx((patient.contact / Patient.BODY).length(), 1.0))
+			assert(is_equal_approx(patient.wall_distance(patient.contact), 1.0))
 			var pixel := patient.camera.unproject_position(patient.contact)
 			assert(patient.pick(pixel).distance_to(sim.point) < 0.002)
 			assert(sim.feedback.text.contains("centered"))
@@ -94,13 +98,40 @@ func _verify() -> void:
 	quit()
 
 
+func _verify_authored_scene(startup: PackedScene) -> bool:
+	# Change saved nodes before _ready, just as an editor override would.
+	var sim: Main = startup.instantiate()
+	var patient: Patient = sim.get_node("Exam/Patient")
+	var head: MeshInstance3D = patient.get_node("BorderCollie/Head")
+	var liver: MeshInstance3D = patient.get_node("Organs/Liver")
+	var handle: Node3D = patient.get_node("Probe")
+	var reset: Button = sim.get_node("Reset")
+	patient.position.x += 0.32
+	patient.rotation.y = 0.15
+	head.position.z += 0.08
+	liver.position.x += 0.05
+	handle.position.x = 0.4
+	reset.position.x = 1135
+	root.add_child(sim)
+	sim._change_patient(Patient.Profile.CAT)
+	sim._change_patient(Patient.Profile.COLLIE)
+	assert(head.is_visible_in_tree() and is_equal_approx(head.position.z, 0.08))
+	assert(reset.position.x == 1135)
+	assert(is_equal_approx(patient.contact.x, 0.4))
+	assert(sim.scan.get_shader_parameter("centers")[0] == liver.position)
+	var pixel := patient.camera.unproject_position(handle.global_position)
+	assert(patient.pick(pixel).distance_to(sim.point) < 0.002)
+	sim.free()
+	return true
+
+
 func _verify_language_switch(sim: Main) -> bool:
 	sim.target.selected = 1
 	sim._locate()
 	sim.language.selected = 1
 	sim.language.item_selected.emit(1)
 	assert(sim.feedback.text.contains("Riñón izquierdo"))
-	assert(sim._describe(Patient.CENTERS[1]) == "Riñón izquierdo / seno renal")
+	assert(sim._describe(sim.patient.centers[1]) == "Riñón izquierdo / seno renal")
 	assert(sim.band_titles[7].text == "Prof. 100%")
 	sim.measure.button_pressed = true
 	var click := InputEventMouseButton.new()
@@ -209,6 +240,34 @@ func _verify_zoom(sim: Main) -> bool:
 	return true
 
 
+func _verify_head_support(patient: Patient) -> bool:
+	var head: MeshInstance3D = patient.torso.get_parent().get_node("Head")
+	var cushion: MeshInstance3D = patient.get_node("../Cushion")
+	var gap := INF
+	for vertex: Vector3 in head.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var p := cushion.to_local(head.to_global(vertex))
+		if absf(p.z) < 0.3 and absf(p.x) < 0.6:
+			var top := sqrt(maxf(0, 1.0 - p.x * p.x - p.z * p.z))
+			gap = minf(gap, (p.y - top) * cushion.scale.y)
+	assert(absf(gap) * patient.cm_per_unit < 0.1, "Skull must rest on the cushion")
+	return true
+
+
+func _verify_skin(patient: Patient) -> bool:
+	var triangles := patient.torso.mesh.get_faces()
+	var samples := 0
+	for i in range(0, triangles.size(), 3):
+		var p := patient.torso.global_transform * ((triangles[i] + triangles[i+1] + triangles[i+2]) / 3.0)
+		if absf(p.x) > Patient.SCAN_LIMIT.x or absf(p.z) > Patient.SCAN_LIMIT.y or p.y < 0.12:
+			continue
+		patient.place(Vector2(p.x, p.z), 0, 0)
+		var gap_mm := p.distance_to(patient.contact) * patient.cm_per_unit * 10.0
+		assert(gap_mm < 1.0, "Contact error: %.3f mm at %s" % [gap_mm, p])
+		samples += 1
+	assert(samples > 100)
+	return true
+
+
 func _verify_probes(sim: Main) -> bool:
 	var patient := sim.patient
 	sim._reset()
@@ -216,7 +275,9 @@ func _verify_probes(sim: Main) -> bool:
 		sim.probes.selected = kind
 		sim.probes.item_selected.emit(kind)
 		assert(patient.probe_type == kind)
-		var tip: MeshInstance3D = patient.probe.get_child(0)
+		var model := patient.transducers[kind]
+		assert(model.is_visible_in_tree())
+		var tip: MeshInstance3D = model.get_node("Lens")
 		var tip_size := tip.mesh.get_aabb().size.x * tip.global_transform.basis.x.length()
 		var tip_pixels := patient.camera.unproject_position(Vector3.RIGHT * tip_size).distance_to(
 			patient.camera.unproject_position(Vector3.ZERO))

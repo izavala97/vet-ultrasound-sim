@@ -6,139 +6,91 @@ const WHITE := Color("edf6fa")
 const MUTED := Color("a5bfcc")
 const VIEW := Rect2(32, 118, 592, 338)
 const SCREEN := Rect2(656, 118, 592, 370)
-const START := Vector2(0.68, 0.0)
 const UNITS := ["°", "°", " cm", "%", "%", " dB"]
 const LOCALES := ["en", "es"]
 
-var patient := Patient.new()
-var language := OptionButton.new()
-var profiles := OptionButton.new()
-var probes := OptionButton.new()
-var scale_bar := Control.new()
-var zoom_button: Button
+@onready var patient: Patient = $Exam/Patient
 var touches: Dictionary[int, Vector2] = {}
 var pinching := false
 var beat_time := 0.0
 var heart_scale := 1.0
 var scan := ShaderMaterial.new()
-var point := START
-var target := OptionButton.new()
-var freeze: Button
-var anatomy: Button
-var side: Button
-var layers: Button
-var smooth_image: Button
-var flip: Button
-var measure: Button
-var auto_image: Button
-var quarter_turn: Button
-var b_mode: Button
-var tgc_button: Button
-var tgc_panel := Panel.new()
+var point: Vector2
 var bands: Array[HSlider] = []
 var band_titles: Array[Label] = []
-var readout := Label.new()
 var marks: Array[Vector2] = []
 var hover := Vector2.INF
-var orientation := Label.new()
-var head: Label
-var tail: Label
-var guidance := Label.new()
-var ruler := Control.new()
-var status := Label.new()
-var feedback := Label.new()
-var sliders: Array[HSlider] = []
-var values: Array[Label] = []
 var dragging := false
 
 
+@onready var language: OptionButton = $Language
+@onready var profiles: OptionButton = $Profiles
+@onready var probes: OptionButton = $Probes
+@onready var scale_bar: Control = $ScaleBar
+@onready var zoom_button: Button = $ZoomButton
+@onready var target: OptionButton = $Target
+@onready var freeze: Button = $Freeze
+@onready var anatomy: Button = $Anatomy
+@onready var side: Button = $Side
+@onready var layers: Button = $Layers
+@onready var smooth_image: Button = $SmoothImage
+@onready var flip: Button = $Flip
+@onready var measure: Button = $Measure
+@onready var auto_image: Button = $AutoImage
+@onready var quarter_turn: Button = $QuarterTurn
+@onready var b_mode: Button = $BMode
+@onready var tgc_button: Button = $TgcButton
+@onready var tgc_panel: Panel = $TgcPanel
+@onready var readout: Label = $Readout
+@onready var orientation: Label = $Orientation
+@onready var head: Label = $Head
+@onready var tail: Label = $Tail
+@onready var guidance: Label = $Guidance
+@onready var ruler: Control = $Ruler
+@onready var status: Label = $Status
+@onready var feedback: Label = $Feedback
+@onready var sliders: Array[HSlider] = [$RotateSlider, $TiltSlider, $DepthSlider, $GainSlider, $FocusSlider, $RangeSlider]
+@onready var values: Array[Label] = [$RotateValue, $TiltValue, $DepthValue, $GainValue, $FocusValue, $RangeValue]
+
+
 func _ready() -> void:
-	_style_console()
-	_rect(Rect2(0, 0, 1280, 720), Color("091622"))
-	_rect(Rect2(0, 0, 1280, 64), Color("102636"))
-	_text("BrainBeam", 32, 10, 30, MINT)
-	add_child(profiles)
-	profiles.position = Vector2(227, 10)
-	profiles.size = Vector2(328, 42)
-	for title in Patient.PROFILES:
-		profiles.add_item(title)
-	profiles.selected = patient.profile
+	_patient_view()
+	patient.select_profile(profiles.selected as Patient.Profile)
+	patient.select_probe(probes.selected as Patient.Probe)
+	point = patient.start
+	$Reset.pressed.connect(_reset)
 	profiles.item_selected.connect(_change_patient)
-	add_child(probes)
-	probes.position = Vector2(570, 10)
-	probes.size = Vector2(292, 42)
-	probes.tooltip_text = "Select a transducer. Phased array starts the simulated heart exercise."
-	for title in Patient.PROBES:
-		probes.add_item(title)
 	probes.item_selected.connect(_change_probe)
-	_text("Simulation only\nNot for clinical use", 878, 10, 14, MUTED)
-	add_child(language)
-	language.position = Vector2(1018, 11)
-	language.size = Vector2(120, 40)
-	language.tooltip_text = "Language"
-	language.add_item("English")
-	language.add_item("Español")
 	language.selected = 1 if TranslationServer.get_locale().begins_with("es") else 0
 	language.item_selected.connect(_change_language)
-	_button("Reset", 1148, 11, 100).pressed.connect(_reset)
-	_text("01    Patient", 32, 80, 18)
-	zoom_button = _button("100%", 180, 72, 110)
-	zoom_button.tooltip_text = "Reset camera angle and zoom"
 	zoom_button.pressed.connect(func(): _side_view(side.button_pressed))
-	_text("02    Scan", 656, 80, 18)
-	_label(status, 1154, 81, 15, MINT)
-	_patient_view()
 	_scan_view()
-	anatomy = _toggle("Anatomy + beam", 302, 72, 182, "Reveal the organs and the current scan plane.")
 	anatomy.toggled.connect(_toggle_anatomy)
-	side = _toggle("Beam view", 494, 72, 130, "Follow the scan plane in close-up as the probe turns.")
 	side.toggled.connect(_side_view)
-	layers = _toggle("Layers", 915, 72, 106, "Show the tissue types sampled by the beam.")
 	layers.toggled.connect(_layer_view)
-	b_mode = _toggle("B-mode", 799, 72, 106, "Return to the grayscale image.")
 	b_mode.pressed.connect(func():
 		layers.button_pressed = false
 		b_mode.button_pressed = true
 	)
-	measure = _toggle("Measure", 1031, 72, 114, "Freeze, then click two points inside the sector.")
 	measure.toggled.connect(_measure_mode)
 	_toggle_anatomy(false)
-	_label(guidance, 32, 521, 16, MUTED)
 	_side_view(false)
-	_label(readout, 656, 509, 16, MINT)
-	_rect(Rect2(20, 550, 616, 158), Color("102636"))
-	_rect(Rect2(644, 550, 616, 158), Color("102636"))
-	_text("Find", 36, 568, 16, MUTED)
-	add_child(target)
-	target.position = Vector2(103, 559)
-	target.size = Vector2(179, 40)
-	for organ in Patient.NAMES:
-		target.add_item(organ)
-	target.selected = 4
 	target.item_selected.connect(func(_index): _refresh())
-	_button("Show position", 292, 559, 166).pressed.connect(_locate)
-	quarter_turn = _button("Rotate 90°", 468, 559, 150)
+	$ShowPosition.pressed.connect(_locate)
 	quarter_turn.pressed.connect(_quarter_turn)
-	_label(feedback, 36, 612, 16, MINT)
-	_slider("Rotate", 36, 647, 0, 360, 0, "Turn the image plane around the vertical axis.")
-	_slider("Tilt", 338, 647, -35, 35, 0, "Steer the beam without sliding the probe.")
-	_slider("Depth", 662, 553, 3, 22, 12, "Set the displayed range in simulated centimeters.")
-	_slider("Gain", 966, 553, 0, 100, 50, "Adjust overall B-mode brightness.")
-	_slider("Focus", 662, 604, 0, 100, 50, "Emphasize contrast at a fraction of the displayed depth.")
-	_slider("Dyn. range", 966, 604, 35, 95, 60, "A smaller range increases B-mode contrast.")
-	smooth_image = _toggle("Smooth", 662, 659, 100, "Reduce synthetic speckle.")
-	flip = _toggle("L / R", 770, 659, 78, "Mirror the sector and its marker horizontally.")
 	smooth_image.toggled.connect(func(_enabled): _refresh())
 	flip.toggled.connect(func(_enabled): _refresh())
-	tgc_button = _toggle("TGC", 856, 659, 74, "Adjust brightness independently at eight depths.")
-	_tgc_controls()
-	auto_image = _button("Auto", 938, 659, 82)
-	auto_image.tooltip_text = "Normalize gain and contrast, smooth speckle and focus at target depth."
 	auto_image.pressed.connect(_auto_image)
-	freeze = _button("Freeze   [Space]", 1028, 659, 214)
-	freeze.toggle_mode = true
 	freeze.toggled.connect(_set_frozen)
-	_shortcut_overlay()
+	for slider in sliders:
+		slider.value_changed.connect(func(_value): _refresh())
+	tgc_button.toggled.connect(func(enabled): tgc_panel.visible = enabled)
+	$TgcPanel/Done.pressed.connect(func(): tgc_button.button_pressed = false)
+	for i in 8:
+		band_titles.append(tgc_panel.get_node("Title%d" % i))
+		var band: HSlider = tgc_panel.get_node("Band%d" % i)
+		bands.append(band)
+		band.value_changed.connect(func(_value): _refresh())
 	_change_language(language.selected)
 
 
@@ -149,38 +101,12 @@ func _change_language(index: int) -> void:
 	_refresh()
 
 
-func _shortcut_overlay() -> void:
-	var overlay := _rect(Rect2(VIEW.position.x, VIEW.end.y, VIEW.size.x, 58), Color("102733"))
-	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_shortcut(overlay, 8, 6, "Left drag", "Move probe")
-	_shortcut(overlay, 8, 32, "Right drag", "Orbit camera")
-	_shortcut(overlay, 213, 6, "Q / E", "Rotate probe")
-	_shortcut(overlay, 213, 32, "Space", "Freeze / resume")
-	_shortcut(overlay, 432, 6, "R", "Reset view")
-	_shortcut(overlay, 432, 32, "Wheel / pinch", "Zoom")
-
-
-func _shortcut(overlay: Control, x: int, y: int, keys: String, action: String) -> void:
-	var pair := HBoxContainer.new()
-	overlay.add_child(pair)
-	pair.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pair.position = Vector2(x, y)
-	pair.add_theme_constant_override("separation", 6)
-	var keycap := _text(keys, 0, 0, 14, MINT)
-	var style := _box(Color("203f54"))
-	style.content_margin_left = 6
-	style.content_margin_right = 6
-	keycap.add_theme_stylebox_override("normal", style)
-	keycap.reparent(pair)
-	_text(action, 0, 0, 14).reparent(pair)
-
-
 func _process(delta: float) -> void:
 	if freeze.button_pressed:
 		return
 	beat_time = fmod(beat_time + delta, 0.8)
 	heart_scale = 0.92 + 0.08 * cos(TAU * beat_time / 0.8)
-	patient.organs.get_child(Patient.HEART).scale = Patient.RADII[Patient.HEART] * heart_scale
+	patient.heart.scale = patient.radii[Patient.HEART] / patient.organs.scale * heart_scale
 	patient.section.set_shader_parameter("heart_scale", heart_scale)
 	scan.set_shader_parameter("heart_scale", heart_scale)
 	if hover != Vector2.INF:
@@ -199,13 +125,8 @@ func _change_probe(index: int) -> void:
 
 
 func _change_patient(index: int) -> void:
-	var viewport := patient.get_parent()
-	viewport.remove_child(patient)
-	patient.free()
-	patient = Patient.new(index as Patient.Profile)
-	viewport.add_child(patient)
-	if probes.selected != patient.probe_type:
-		patient.select_probe(probes.selected as Patient.Probe)
+	patient.select_profile(index as Patient.Profile)
+	patient.configure_section(scan)
 	_reset()
 	_toggle_anatomy(false)
 
@@ -216,18 +137,11 @@ func _patient_view() -> void:
 	viewport.msaa_3d = Viewport.MSAA_2X
 	viewport.own_world_3d = true
 	add_child(viewport)
-	viewport.add_child(patient)
-	var image := TextureRect.new()
-	add_child(image)
+	# Keep the exam in the editor's 3D world until the console needs its own render target.
+	$Exam.reparent(viewport, false)
+	var image: TextureRect = $PatientImage
 	image.texture = viewport.get_texture()
-	image.position = VIEW.position
-	image.size = VIEW.size
 	image.gui_input.connect(_handle_probe)
-	head = _text("HEAD", 46, 130, 14, MUTED)
-	tail = _text("TAIL", 570, 130, 14, MUTED)
-	_label(orientation, 263, 130, 14, WHITE)
-	add_child(scale_bar)
-	scale_bar.position = VIEW.position + Vector2(18, 319)
 	scale_bar.draw.connect(func():
 		var end := VIEW.size.x * 10.0 / (patient.camera.size * patient.cm_per_unit)
 		scale_bar.draw_rect(Rect2(-8, -12, end + 76, 24), Color("091622cc"))
@@ -240,14 +154,13 @@ func _patient_view() -> void:
 
 func _scan_view() -> void:
 	scan.shader = preload("res://scripts/scan.gdshader")
-	Patient.configure_section(scan)
-	var image := _rect(SCREEN, WHITE)
+	patient.configure_section(scan)
+	var image: ColorRect = $ScanImage
+	image.color = WHITE
 	image.material = scan
 	image.gui_input.connect(_inspect)
 	image.mouse_exited.connect(func(): _show_sample(Vector2.INF))
 	image.mouse_default_cursor_shape = Control.CURSOR_CROSS
-	add_child(ruler)
-	ruler.position = SCREEN.position
 	ruler.draw.connect(func():
 		var depth := int(sliders[2].value)
 		var marker_offset: float = 27 + 285 * Patient.NEAR_RADII[patient.probe_type]
@@ -271,7 +184,6 @@ func _scan_view() -> void:
 		if marks.size() == 2:
 			ruler.draw_dashed_line(marks[0], marks[1], MINT, 2)
 	)
-	_text("cm", 1214, 462, 14, MUTED)
 
 
 func _handle_probe(event: InputEvent) -> void:
@@ -409,11 +321,11 @@ func _sample(pixel: Vector2) -> Vector3:
 
 
 func _describe(point_3d: Vector3) -> String:
-	var wall := (point_3d / Patient.BODY).length()
+	var wall := patient.wall_distance(point_3d)
 	if wall > 1.0:
 		return tr("Beyond body")
 	for i in Patient.NAMES.size():
-		var d: float = ((point_3d - Patient.CENTERS[i]) / Patient.RADII[i]).length()
+		var d: float = ((point_3d - patient.centers[i]) / patient.radii[i]).length()
 		if i == Patient.HEART:
 			d /= heart_scale
 		if d > 1.0:
@@ -480,43 +392,12 @@ func _quarter_turn() -> void:
 		sliders[0].value = fmod(sliders[0].value + 90, 360)
 
 
-func _tgc_controls() -> void:
-	add_child(tgc_panel)
-	tgc_panel.position = VIEW.position
-	tgc_panel.size = VIEW.size
-	tgc_panel.add_theme_stylebox_override("panel", _box(Color("142e42")))
-	tgc_panel.visible = false
-	tgc_button.toggled.connect(func(enabled): tgc_panel.visible = enabled)
-	var heading := Label.new()
-	tgc_panel.add_child(heading)
-	heading.position = Vector2(24, 15)
-	heading.text = "Time gain compensation   /   Near to far"
-	var close := _button("Done", 0, 0, 88)
-	close.reparent(tgc_panel)
-	close.position = Vector2(480, 8)
-	close.pressed.connect(func(): tgc_button.button_pressed = false)
-	for i in 8:
-		var title := Label.new()
-		tgc_panel.add_child(title)
-		title.position = Vector2(24, 58 + i * 35)
-		band_titles.append(title)
-		var band := HSlider.new()
-		tgc_panel.add_child(band)
-		bands.append(band)
-		band.position = Vector2(155, 58 + i * 35)
-		band.size = Vector2(398, 25)
-		band.min_value = -80
-		band.max_value = 80
-		band.tick_count = 3
-		band.value_changed.connect(func(_v): _refresh())
-
-
 func _auto_image() -> void:
 	for band in bands:
 		band.set_value_no_signal(0)
 	sliders[3].set_value_no_signal(50)
 	sliders[5].set_value_no_signal(60)
-	var offset: Vector3 = Patient.CENTERS[target.selected] - patient.contact
+	var offset: Vector3 = patient.centers[target.selected] - patient.contact
 	var focus_depth := offset.dot(patient.beam) * patient.cm_per_unit
 	sliders[4].set_value_no_signal(100 * focus_depth / sliders[2].value)
 	smooth_image.button_pressed = true
@@ -524,17 +405,17 @@ func _auto_image() -> void:
 
 
 func _locate() -> void:
-	var center: Vector3 = Patient.CENTERS[target.selected]
+	var center: Vector3 = patient.centers[target.selected]
 	point = Vector2(center.x, center.z)
 	_reset_controls()
 
 
 func _reset() -> void:
-	point = START
+	point = patient.start
 	var cardiac := patient.probe_type == Patient.Probe.PHASED
 	target.selected = Patient.HEART if cardiac else 4
 	if cardiac:
-		var center: Vector3 = Patient.CENTERS[Patient.HEART]
+		var center: Vector3 = patient.centers[Patient.HEART]
 		point = Vector2(center.x, center.z)
 	anatomy.button_pressed = false
 	side.button_pressed = false
@@ -623,7 +504,7 @@ func _refresh() -> void:
 	for i in sliders.size():
 		values[i].text = str(int(sliders[i].value)) + UNITS[i]
 	_show_sample(hover)
-	var offset: Vector3 = Patient.CENTERS[target.selected] - patient.contact
+	var offset: Vector3 = patient.centers[target.selected] - patient.contact
 	var distance := offset.dot(patient.beam)
 	var error := (offset - distance * patient.beam).length() * patient.cm_per_unit
 	if distance < 0 or error > 0.1 * patient.cm_per_unit:
@@ -634,85 +515,3 @@ func _refresh() -> void:
 		feedback.text = "Aligned. Raise gain to see the echoes."
 	else:
 		feedback.text = tr("%s centered. Rotate to compare sections.") % tr(Patient.NAMES[target.selected])
-
-
-func _slider(title: String, x: int, y: int, low: int, high: int, initial: int, hint: String) -> void:
-	_text(title, x, y, 16, MUTED)
-	values.append(_text("", x + 208, y, 16, WHITE))
-	var slider := HSlider.new()
-	add_child(slider)
-	sliders.append(slider)
-	slider.position = Vector2(x, y + 23)
-	slider.size = Vector2(274, 24)
-	slider.tooltip_text = hint
-	slider.min_value = low
-	slider.max_value = high
-	slider.value = initial
-	slider.value_changed.connect(func(_value): _refresh())
-
-
-func _rect(bounds: Rect2, tint: Color) -> ColorRect:
-	var panel := ColorRect.new()
-	add_child(panel)
-	panel.position = bounds.position
-	panel.size = bounds.size
-	panel.color = tint
-	return panel
-
-
-func _box(tint: Color) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = tint
-	box.set_corner_radius_all(8)
-	box.content_margin_left = 12
-	box.content_margin_right = 12
-	return box
-
-
-func _style_console() -> void:
-	theme = Theme.new()
-	theme.default_font_size = 16
-	for kind in ["Button", "OptionButton"]:
-		theme.set_stylebox("normal", kind, _box(Color("203f54")))
-		theme.set_stylebox("hover", kind, _box(Color("316077")))
-		theme.set_stylebox("pressed", kind, _box(Color("117568")))
-		theme.set_stylebox("hover_pressed", kind, _box(Color("168476")))
-		theme.set_stylebox("disabled", kind, _box(Color("172f40")))
-		theme.set_color("font_color", kind, WHITE)
-		theme.set_color("font_pressed_color", kind, WHITE)
-	var track := _box(Color("315066"))
-	track.content_margin_top = 3
-	track.content_margin_bottom = 3
-	theme.set_stylebox("slider", "HSlider", track)
-	theme.set_stylebox("grabber_area", "HSlider", _box(Color("32bca9")))
-	theme.set_stylebox("grabber_area_highlight", "HSlider", _box(MINT))
-
-
-func _toggle(title: String, x: int, y: int, width: int, hint: String) -> Button:
-	var button := _button(title, x, y, width)
-	button.toggle_mode = true
-	button.tooltip_text = hint
-	return button
-
-
-func _button(title: String, x: int, y: int, width: int) -> Button:
-	var button := Button.new()
-	add_child(button)
-	button.text = title
-	button.position = Vector2(x, y)
-	button.size = Vector2(width, 40)
-	return button
-
-
-func _text(title: String, x: int, y: int, font_size: int, tint := WHITE) -> Label:
-	var label := Label.new()
-	label.text = title
-	_label(label, x, y, font_size, tint)
-	return label
-
-
-func _label(label: Label, x: int, y: int, font_size: int, tint: Color) -> void:
-	add_child(label)
-	label.position = Vector2(x, y)
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", tint)

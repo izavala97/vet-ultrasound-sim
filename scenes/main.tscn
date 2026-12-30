@@ -1,9 +1,1263 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/main.gd" id="main"]
+[ext_resource type="Script" path="res://scripts/patient.gd" id="patient"]
+[ext_resource type="Shader" path="res://scripts/collie.gdshader" id="coat"]
+[ext_resource type="PackedScene" path="res://models/collie.glb" id="1_tipki"]
+[ext_resource type="PackedScene" path="res://scenes/chihuahua.tscn" id="2_85g3d"]
+[ext_resource type="PackedScene" path="res://scenes/german_shepherd.tscn" id="3_choun"]
+[ext_resource type="PackedScene" path="res://scenes/cat.tscn" id="4_ya4ey"]
+[ext_resource type="PackedScene" path="res://models/convex.glb" id="5_eb6dy"]
+[ext_resource type="PackedScene" path="res://scenes/microconvex.tscn" id="6_trceg"]
+[ext_resource type="PackedScene" path="res://scenes/linear.tscn" id="7_a8y0u"]
+[ext_resource type="PackedScene" path="res://scenes/phased_array.tscn" id="8_jkv2x"]
 
-[node name="Simulator" type="Control"]
-anchors_preset = 15
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jbj1t"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.09019608, 0.18431373, 0.2509804, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_muem4"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.19215687, 0.3764706, 0.46666667, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dp3eg"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.08627451, 0.5176471, 0.4627451, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0ld40"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.1254902, 0.24705882, 0.32941177, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gqmmt"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.06666667, 0.45882353, 0.40784314, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yc10j"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.19607843, 0.7372549, 0.6627451, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jscy8"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.3137255, 0.92156863, 0.79607844, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pm3ni"]
+content_margin_left = 12.0
+content_margin_top = 3.0
+content_margin_right = 12.0
+content_margin_bottom = 3.0
+bg_color = Color(0.19215687, 0.3137255, 0.4, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y6deb"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.09019608, 0.18431373, 0.2509804, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_og1vs"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.19215687, 0.3764706, 0.46666667, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2wyq8"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.08627451, 0.5176471, 0.4627451, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vxglm"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.1254902, 0.24705882, 0.32941177, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2f3dj"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.06666667, 0.45882353, 0.40784314, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="Theme" id="Theme_yq6so"]
+default_font_size = 16
+Button/colors/font_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+Button/colors/font_pressed_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+Button/styles/disabled = SubResource("StyleBoxFlat_jbj1t")
+Button/styles/hover = SubResource("StyleBoxFlat_muem4")
+Button/styles/hover_pressed = SubResource("StyleBoxFlat_dp3eg")
+Button/styles/normal = SubResource("StyleBoxFlat_0ld40")
+Button/styles/pressed = SubResource("StyleBoxFlat_gqmmt")
+HSlider/styles/grabber_area = SubResource("StyleBoxFlat_yc10j")
+HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_jscy8")
+HSlider/styles/slider = SubResource("StyleBoxFlat_pm3ni")
+OptionButton/colors/font_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+OptionButton/colors/font_pressed_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+OptionButton/styles/disabled = SubResource("StyleBoxFlat_y6deb")
+OptionButton/styles/hover = SubResource("StyleBoxFlat_og1vs")
+OptionButton/styles/hover_pressed = SubResource("StyleBoxFlat_2wyq8")
+OptionButton/styles/normal = SubResource("StyleBoxFlat_vxglm")
+OptionButton/styles/pressed = SubResource("StyleBoxFlat_2f3dj")
+
+[sub_resource type="Environment" id="Environment_fv21b"]
+background_mode = 1
+background_color = Color(0.0627451, 0.15294118, 0.2, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.85490197, 0.91764706, 1, 1)
+ambient_light_energy = 0.39
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tel4y"]
+albedo_color = Color(0.13725491, 0.3137255, 0.3529412, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qkpxi"]
+size = Vector3(2, 2, 2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5q0nq"]
+albedo_color = Color(0.39607844, 0.5686275, 0.60784316, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dgi5k"]
+albedo_color = Color(0.2509804, 0.4627451, 0.5058824, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_j8jky"]
+radius = 1.0
+height = 2.0
+radial_segments = 32
+rings = 15
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kmb1v"]
+albedo_color = Color(0.7921569, 0.33333334, 0.27058825, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fuf3a"]
+albedo_color = Color(0.91764706, 0.5882353, 0.3529412, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pibwh"]
+albedo_color = Color(0.7294118, 0.38039216, 0.62352943, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c6pm6"]
+albedo_color = Color(0.27058825, 0.7411765, 0.8666667, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5he1u"]
+albedo_color = Color(0.8901961, 0.23529412, 0.39215687, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5poiv"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.078431375, 0.18039216, 0.25882354, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2cjbq"]
+content_margin_left = 6.0
+content_margin_right = 6.0
+bg_color = Color(0.1254902, 0.24705882, 0.32941177, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_chjal"]
+content_margin_left = 6.0
+content_margin_right = 6.0
+bg_color = Color(0.1254902, 0.24705882, 0.32941177, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cjqg0"]
+content_margin_left = 6.0
+content_margin_right = 6.0
+bg_color = Color(0.1254902, 0.24705882, 0.32941177, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vchkt"]
+content_margin_left = 6.0
+content_margin_right = 6.0
+bg_color = Color(0.1254902, 0.24705882, 0.32941177, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_txyw0"]
+content_margin_left = 6.0
+content_margin_right = 6.0
+bg_color = Color(0.1254902, 0.24705882, 0.32941177, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vc5cj"]
+content_margin_left = 6.0
+content_margin_right = 6.0
+bg_color = Color(0.1254902, 0.24705882, 0.32941177, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="ShaderMaterial" id="CollieCoat"]
+shader = ExtResource("coat")
+
+[sub_resource type="ShaderMaterial" id="CollieBelly"]
+shader = ExtResource("coat")
+shader_parameter/abdomen = true
+
+[node name="Simulator" type="Control" unique_id=718608057]
+layout_mode = 3
+anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("1")
+theme = SubResource("Theme_yq6so")
+script = ExtResource("main")
+
+[node name="Exam" type="Node3D" parent="." unique_id=1091348872]
+
+[node name="Camera" type="Camera3D" parent="Exam" unique_id=1282435935]
+transform = Transform3D(1, 0, 0, 0, 0.4764659, 0.87919295, 0, -0.87919295, 0.4764659, -0.32, 21.350632, 11.435182)
+keep_aspect = 0
+environment = SubResource("Environment_fv21b")
+projection = 1
+current = true
+size = 9.7
+
+[node name="Table" type="Node3D" parent="Exam" unique_id=902811666]
+
+[node name="Surface" type="MeshInstance3D" parent="Exam/Table" unique_id=419541376]
+transform = Transform3D(5.1, 0, 0, 0, 0.13, 0, 0, 0, 3.1, -0.32, -1, 0)
+material_override = SubResource("StandardMaterial3D_tel4y")
+mesh = SubResource("BoxMesh_qkpxi")
+
+[node name="FarStripe" type="MeshInstance3D" parent="Exam/Table" unique_id=594733045]
+transform = Transform3D(5.1, 0, 0, 0, 0.025, 0, 0, 0, 0.014, -0.32, -0.84, -2)
+material_override = SubResource("StandardMaterial3D_5q0nq")
+mesh = SubResource("BoxMesh_qkpxi")
+
+[node name="NearStripe" type="MeshInstance3D" parent="Exam/Table" unique_id=696542017]
+transform = Transform3D(5.1, 0, 0, 0, 0.025, 0, 0, 0, 0.014, -0.32, -0.84, 2)
+material_override = SubResource("StandardMaterial3D_5q0nq")
+mesh = SubResource("BoxMesh_qkpxi")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="Exam" unique_id=2082322242]
+transform = Transform3D(0.83867055, 0.46188012, -0.28861472, 0, 0.52991927, 0.8480481, 0.54463905, -0.71123296, 0.44442767, 0, 0, 0)
+light_energy = 0.43
+shadow_enabled = true
+
+[node name="Cushion" type="MeshInstance3D" parent="Exam" unique_id=1940845721]
+transform = Transform3D(1.03, 0, 0, 0, 0.21, 0, 0, 0, 1.38, -2.8, -0.84, 0)
+material_override = SubResource("StandardMaterial3D_dgi5k")
+mesh = SubResource("SphereMesh_j8jky")
+
+[node name="Patient" type="Node3D" parent="Exam" unique_id=1506180768]
+script = ExtResource("patient")
+
+[node name="BorderCollie" type="Node3D" parent="Exam/Patient" unique_id=1807597644 instance=ExtResource("1_tipki")]
+
+[node name="Torso" parent="Exam/Patient/BorderCollie" index="0"]
+material_override = SubResource("CollieBelly")
+
+[node name="Head" parent="Exam/Patient/BorderCollie" index="1"]
+material_override = SubResource("CollieCoat")
+
+[node name="Legs" parent="Exam/Patient/BorderCollie" index="2"]
+material_override = SubResource("CollieCoat")
+
+[node name="Tail" parent="Exam/Patient/BorderCollie" index="3"]
+material_override = SubResource("CollieCoat")
+
+[node name="Chihuahua" type="Node3D" parent="Exam/Patient" unique_id=1492216215 instance=ExtResource("2_85g3d")]
+visible = false
+
+[node name="GermanShepherd" type="Node3D" parent="Exam/Patient" unique_id=974763653 instance=ExtResource("3_choun")]
+visible = false
+
+[node name="Cat" type="Node3D" parent="Exam/Patient" unique_id=451209144 instance=ExtResource("4_ya4ey")]
+visible = false
+
+[node name="Organs" type="Node3D" parent="Exam/Patient" unique_id=1589332470]
+visible = false
+
+[node name="Liver" type="MeshInstance3D" parent="Exam/Patient/Organs" unique_id=124376499]
+transform = Transform3D(0.57, 0, 0, 0, 0.39, 0, 0, 0, 0.58, -0.79, 0.14, 0.09)
+material_override = SubResource("StandardMaterial3D_kmb1v")
+mesh = SubResource("SphereMesh_j8jky")
+
+[node name="LeftKidney" type="MeshInstance3D" parent="Exam/Patient/Organs" unique_id=775666546]
+transform = Transform3D(0.31, 0, 0, 0, 0.17, 0, 0, 0, 0.17, 0.35, -0.29, -0.42)
+material_override = SubResource("StandardMaterial3D_fuf3a")
+mesh = SubResource("SphereMesh_j8jky")
+
+[node name="RightKidney" type="MeshInstance3D" parent="Exam/Patient/Organs" unique_id=1577042708]
+transform = Transform3D(0.31, 0, 0, 0, 0.17, 0, 0, 0, 0.17, 0.06, -0.31, 0.42)
+material_override = SubResource("StandardMaterial3D_fuf3a")
+mesh = SubResource("SphereMesh_j8jky")
+
+[node name="Spleen" type="MeshInstance3D" parent="Exam/Patient/Organs" unique_id=1523305322]
+transform = Transform3D(0.56, 0, 0, 0, 0.13, 0, 0, 0, 0.15, -0.15, 0.22, -0.55)
+material_override = SubResource("StandardMaterial3D_pibwh")
+mesh = SubResource("SphereMesh_j8jky")
+
+[node name="Bladder" type="MeshInstance3D" parent="Exam/Patient/Organs" unique_id=1425876688]
+transform = Transform3D(0.35, 0, 0, 0, 0.28, 0, 0, 0, 0.29, 1.18, 0.12, 0)
+material_override = SubResource("StandardMaterial3D_c6pm6")
+mesh = SubResource("SphereMesh_j8jky")
+
+[node name="Heart" type="MeshInstance3D" parent="Exam/Patient/Organs" unique_id=132196811]
+transform = Transform3D(0.21, 0, 0, 0, 0.27, 0, 0, 0, 0.25, -1.53, -0.04, -0.1)
+material_override = SubResource("StandardMaterial3D_5he1u")
+mesh = SubResource("SphereMesh_j8jky")
+
+[node name="Probe" type="Node3D" parent="Exam/Patient" unique_id=1819344196]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0.68, 0.59464526, 0)
+
+[node name="Convex" type="Node3D" parent="Exam/Patient/Probe" unique_id=2046608973 instance=ExtResource("5_eb6dy")]
+
+[node name="Microconvex" type="Node3D" parent="Exam/Patient/Probe" unique_id=1599879448 instance=ExtResource("6_trceg")]
+visible = false
+
+[node name="Linear" type="Node3D" parent="Exam/Patient/Probe" unique_id=1815264158 instance=ExtResource("7_a8y0u")]
+visible = false
+
+[node name="PhasedArray" type="Node3D" parent="Exam/Patient/Probe" unique_id=86881153 instance=ExtResource("8_jkv2x")]
+visible = false
+
+[node name="Background" type="ColorRect" parent="." unique_id=141853027]
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+color = Color(0.03529412, 0.08627451, 0.13333334, 1)
+
+[node name="Header" type="ColorRect" parent="." unique_id=371598343]
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 64.0
+color = Color(0.0627451, 0.14901961, 0.21176471, 1)
+
+[node name="BrainBeam" type="Label" parent="." unique_id=1392958154]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 10.0
+offset_right = 118.0
+offset_bottom = 33.0
+theme_override_colors/font_color = Color(0.3137255, 0.92156863, 0.79607844, 1)
+theme_override_font_sizes/font_size = 30
+text = "BrainBeam"
+
+[node name="Profiles" type="OptionButton" parent="." unique_id=1640658716]
+layout_mode = 0
+offset_left = 227.0
+offset_top = 10.0
+offset_right = 555.0
+offset_bottom = 52.0
+selected = 1
+item_count = 4
+popup/item_0/text = "Chihuahua   /   Small dog"
+popup/item_0/id = 0
+popup/item_1/text = "Border Collie   /   Medium dog"
+popup/item_1/id = 1
+popup/item_2/text = "German Shepherd   /   Large dog"
+popup/item_2/id = 2
+popup/item_3/text = "Domestic cat   /   Feline"
+popup/item_3/id = 3
+
+[node name="Probes" type="OptionButton" parent="." unique_id=1792887522]
+layout_mode = 0
+offset_left = 570.0
+offset_top = 10.0
+offset_right = 862.0
+offset_bottom = 52.0
+tooltip_text = "Select a transducer. Phased array starts the simulated heart exercise."
+selected = 0
+item_count = 4
+popup/item_0/text = "Convex   /   Abdomen"
+popup/item_0/id = 0
+popup/item_1/text = "Microconvex   /   Compact"
+popup/item_1/id = 1
+popup/item_2/text = "Linear   /   Superficial"
+popup/item_2/id = 2
+popup/item_3/text = "Phased array   /   Cardiac"
+popup/item_3/id = 3
+
+[node name="SimulationOnlyNotForClinicalUse" type="Label" parent="." unique_id=1653837921]
+layout_mode = 0
+offset_left = 878.0
+offset_top = 10.0
+offset_right = 1022.0
+offset_bottom = 59.0
+theme_override_colors/font_color = Color(0.64705884, 0.7490196, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "Simulation only
+Not for clinical use"
+
+[node name="Language" type="OptionButton" parent="." unique_id=93773004]
+layout_mode = 0
+offset_left = 1018.0
+offset_top = 11.0
+offset_right = 1138.0
+offset_bottom = 51.0
+tooltip_text = "Language"
+selected = 0
+item_count = 2
+popup/item_0/text = "English"
+popup/item_0/id = 0
+popup/item_1/text = "Español"
+popup/item_1/id = 1
+
+[node name="Reset" type="Button" parent="." unique_id=1776207646]
+layout_mode = 0
+offset_left = 1148.0
+offset_top = 11.0
+offset_right = 1248.0
+offset_bottom = 51.0
+text = "Reset"
+
+[node name="01Patient" type="Label" parent="." unique_id=860220803]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 80.0
+offset_right = 123.0
+offset_bottom = 103.0
+theme_override_colors/font_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+theme_override_font_sizes/font_size = 18
+text = "01    Patient"
+
+[node name="ZoomButton" type="Button" parent="." unique_id=438822661]
+layout_mode = 0
+offset_left = 180.0
+offset_top = 72.0
+offset_right = 290.0
+offset_bottom = 112.0
+tooltip_text = "Reset camera angle and zoom"
+text = "100%"
+
+[node name="02Scan" type="Label" parent="." unique_id=673485299]
+layout_mode = 0
+offset_left = 656.0
+offset_top = 80.0
+offset_right = 728.0
+offset_bottom = 103.0
+theme_override_colors/font_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+theme_override_font_sizes/font_size = 18
+text = "02    Scan"
+
+[node name="Status" type="Label" parent="." unique_id=528045460]
+layout_mode = 0
+offset_left = 1154.0
+offset_top = 81.0
+offset_right = 1155.0
+offset_bottom = 104.0
+theme_override_colors/font_color = Color(0.3137255, 0.92156863, 0.79607844, 1)
+theme_override_font_sizes/font_size = 15
+text = "LIVE"
+
+[node name="PatientImage" type="TextureRect" parent="." unique_id=1726869400]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 118.0
+offset_right = 624.0
+offset_bottom = 456.0
+
+[node name="Head" type="Label" parent="." unique_id=160434230]
+layout_mode = 0
+offset_left = 46.0
+offset_top = 130.0
+offset_right = 90.0
+offset_bottom = 153.0
+theme_override_colors/font_color = Color(0.64705884, 0.7490196, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "HEAD"
+
+[node name="Tail" type="Label" parent="." unique_id=945479910]
+layout_mode = 0
+offset_left = 570.0
+offset_top = 130.0
+offset_right = 604.0
+offset_bottom = 153.0
+theme_override_colors/font_color = Color(0.64705884, 0.7490196, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "TAIL"
+
+[node name="Orientation" type="Label" parent="." unique_id=553287669]
+layout_mode = 0
+offset_left = 263.0
+offset_top = 130.0
+offset_right = 264.0
+offset_bottom = 153.0
+theme_override_colors/font_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+theme_override_font_sizes/font_size = 14
+text = "Patient left"
+
+[node name="ScaleBar" type="Control" parent="." unique_id=1460007073]
+anchors_preset = 0
+offset_left = 50.0
+offset_top = 437.0
+offset_right = 50.0
+offset_bottom = 437.0
+
+[node name="ScanImage" type="ColorRect" parent="." unique_id=339809053]
+layout_mode = 0
+offset_left = 656.0
+offset_top = 118.0
+offset_right = 1248.0
+offset_bottom = 488.0
+mouse_default_cursor_shape = 3
+color = Color(0.023529412, 0.07058824, 0.101960786, 1)
+
+[node name="Ruler" type="Control" parent="." unique_id=1259117832]
+anchors_preset = 0
+offset_left = 656.0
+offset_top = 118.0
+offset_right = 656.0
+offset_bottom = 118.0
+
+[node name="Cm" type="Label" parent="." unique_id=1254066191]
+layout_mode = 0
+offset_left = 1214.0
+offset_top = 462.0
+offset_right = 1238.0
+offset_bottom = 485.0
+theme_override_colors/font_color = Color(0.64705884, 0.7490196, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "cm"
+
+[node name="Anatomy" type="Button" parent="." unique_id=2122645042]
+layout_mode = 0
+offset_left = 302.0
+offset_top = 72.0
+offset_right = 484.0
+offset_bottom = 112.0
+tooltip_text = "Reveal the organs and the current scan plane."
+toggle_mode = true
+text = "Anatomy + beam"
+
+[node name="Side" type="Button" parent="." unique_id=1103599078]
+layout_mode = 0
+offset_left = 494.0
+offset_top = 72.0
+offset_right = 624.0
+offset_bottom = 112.0
+tooltip_text = "Follow the scan plane in close-up as the probe turns."
+toggle_mode = true
+text = "Beam view"
+
+[node name="Layers" type="Button" parent="." unique_id=216005050]
+layout_mode = 0
+offset_left = 915.0
+offset_top = 72.0
+offset_right = 1021.0
+offset_bottom = 112.0
+tooltip_text = "Show the tissue types sampled by the beam."
+toggle_mode = true
+text = "Layers"
+
+[node name="BMode" type="Button" parent="." unique_id=927861198]
+layout_mode = 0
+offset_left = 799.0
+offset_top = 72.0
+offset_right = 905.0
+offset_bottom = 112.0
+tooltip_text = "Return to the grayscale image."
+toggle_mode = true
+button_pressed = true
+text = "B-mode"
+
+[node name="Measure" type="Button" parent="." unique_id=1466550271]
+layout_mode = 0
+offset_left = 1031.0
+offset_top = 72.0
+offset_right = 1145.0
+offset_bottom = 112.0
+tooltip_text = "Freeze, then click two points inside the sector."
+toggle_mode = true
+text = "Measure"
+
+[node name="Guidance" type="Label" parent="." unique_id=2019788289]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 521.0
+offset_right = 33.0
+offset_bottom = 544.0
+theme_override_colors/font_color = Color(0.64705884, 0.7490196, 0.8, 1)
+theme_override_font_sizes/font_size = 16
+text = "Drag on the torso. The teal dot marks the probe's left edge."
+
+[node name="Readout" type="Label" parent="." unique_id=5938784]
+layout_mode = 0
+offset_left = 656.0
+offset_top = 509.0
+offset_right = 657.0
+offset_bottom = 532.0
+theme_override_colors/font_color = Color(0.3137255, 0.92156863, 0.79607844, 1)
+theme_override_font_sizes/font_size = 16
+text = "Hover to identify tissue. Use Layers for a color map."
+
+[node name="PositionPanel" type="ColorRect" parent="." unique_id=1769638214]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 550.0
+offset_right = 636.0
+offset_bottom = 708.0
+color = Color(0.0627451, 0.14901961, 0.21176471, 1)
+
+[node name="SettingsPanel" type="ColorRect" parent="." unique_id=832699534]
+layout_mode = 0
+offset_left = 644.0
+offset_top = 550.0
+offset_right = 1260.0
+offset_bottom = 708.0
+color = Color(0.0627451, 0.14901961, 0.21176471, 1)
+
+[node name="Find" type="Label" parent="." unique_id=1130781700]
+layout_mode = 0
+offset_left = 36.0
+offset_top = 568.0
+offset_right = 70.0
+offset_bottom = 591.0
+theme_override_colors/font_color = Color(0.64705884, 0.7490196, 0.8, 1)
+theme_override_font_sizes/font_size = 16
+text = "Find"
+
+[node name="Target" type="OptionButton" parent="." unique_id=1712427160]
+layout_mode = 0
+offset_left = 103.0
+offset_top = 559.0
+offset_right = 282.0
+offset_bottom = 599.0
+selected = 4
+item_count = 6
+popup/item_0/text = "Liver"
+popup/item_0/id = 0
+popup/item_1/text = "Left kidney"
+popup/item_1/id = 1
+popup/item_2/text = "Right kidney"
+popup/item_2/id = 2
+popup/item_3/text = "Spleen"
+popup/item_3/id = 3
+popup/item_4/text = "Bladder"
+popup/item_4/id = 4
+popup/item_5/text = "Heart"
+popup/item_5/id = 5
+
+[node name="ShowPosition" type="Button" parent="." unique_id=2144139957]
+layout_mode = 0
+offset_left = 292.0
+offset_top = 559.0
+offset_right = 458.0
+offset_bottom = 599.0
+text = "Show position"
+
+[node name="QuarterTurn" type="Button" parent="." unique_id=33486299]
+layout_mode = 0
+offset_left = 468.0
+offset_top = 559.0
+offset_right = 618.0
+offset_bottom = 599.0
+text = "Rotate 90°"
+
+[node name="Feedback" type="Label" parent="." unique_id=838127683]
+layout_mode = 0
+offset_left = 36.0
+offset_top = 612.0
+offset_right = 37.0
+offset_bottom = 635.0
+theme_override_colors/font_color = Color(0.3137255, 0.92156863, 0.79607844, 1)
+theme_override_font_sizes/font_size = 16
+text = "Move or tilt the probe. Center line is 5.0 cm off target."
+
+[node name="Rotate" type="Label" parent="." unique_id=137736981]
+layout_mode = 0
+offset_left = 36.0
+offset_top = 647.0
+offset_right = 88.0
+offset_bottom = 670.0
+theme_override_colors/font_color = Color(0.64705884, 0.7490196, 0.8, 1)
+theme_override_font_sizes/font_size = 16
+text = "Rotate"
+
+[node name="RotateValue" type="Label" parent="." unique_id=279662325]
+layout_mode = 0
+offset_left = 244.0
+offset_top = 647.0
+offset_right = 245.0
+offset_bottom = 670.0
+theme_override_colors/font_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+theme_override_font_sizes/font_size = 16
+text = "0°"
+
+[node name="RotateSlider" type="HSlider" parent="." unique_id=1876872536]
+layout_mode = 0
+offset_left = 36.0
+offset_top = 670.0
+offset_right = 310.0
+offset_bottom = 694.0
+tooltip_text = "Turn the image plane around the vertical axis."
+max_value = 360.0
+
+[node name="Tilt" type="Label" parent="." unique_id=1328556740]
+layout_mode = 0
+offset_left = 338.0
+offset_top = 647.0
+offset_right = 363.0
+offset_bottom = 670.0
+theme_override_colors/font_color = Color(0.64705884, 0.7490196, 0.8, 1)
+theme_override_font_sizes/font_size = 16
+text = "Tilt"
+
+[node name="TiltValue" type="Label" parent="." unique_id=500181031]
+layout_mode = 0
+offset_left = 546.0
+offset_top = 647.0
+offset_right = 547.0
+offset_bottom = 670.0
+theme_override_colors/font_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+theme_override_font_sizes/font_size = 16
+text = "0°"
+
+[node name="TiltSlider" type="HSlider" parent="." unique_id=322587568]
+layout_mode = 0
+offset_left = 338.0
+offset_top = 670.0
+offset_right = 612.0
+offset_bottom = 694.0
+tooltip_text = "Steer the beam without sliding the probe."
+min_value = -35.0
+max_value = 35.0
+
+[node name="Depth" type="Label" parent="." unique_id=461687278]
+layout_mode = 0
+offset_left = 662.0
+offset_top = 553.0
+offset_right = 710.0
+offset_bottom = 576.0
+theme_override_colors/font_color = Color(0.64705884, 0.7490196, 0.8, 1)
+theme_override_font_sizes/font_size = 16
+text = "Depth"
+
+[node name="DepthValue" type="Label" parent="." unique_id=952870069]
+layout_mode = 0
+offset_left = 870.0
+offset_top = 553.0
+offset_right = 871.0
+offset_bottom = 576.0
+theme_override_colors/font_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+theme_override_font_sizes/font_size = 16
+text = "12 cm"
+
+[node name="DepthSlider" type="HSlider" parent="." unique_id=1509923288]
+layout_mode = 0
+offset_left = 662.0
+offset_top = 576.0
+offset_right = 936.0
+offset_bottom = 600.0
+tooltip_text = "Set the displayed range in simulated centimeters."
+min_value = 3.0
+max_value = 22.0
+value = 12.0
+
+[node name="Gain" type="Label" parent="." unique_id=554237181]
+layout_mode = 0
+offset_left = 966.0
+offset_top = 553.0
+offset_right = 1002.0
+offset_bottom = 576.0
+theme_override_colors/font_color = Color(0.64705884, 0.7490196, 0.8, 1)
+theme_override_font_sizes/font_size = 16
+text = "Gain"
+
+[node name="GainValue" type="Label" parent="." unique_id=1397745191]
+layout_mode = 0
+offset_left = 1174.0
+offset_top = 553.0
+offset_right = 1175.0
+offset_bottom = 576.0
+theme_override_colors/font_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+theme_override_font_sizes/font_size = 16
+text = "50%"
+
+[node name="GainSlider" type="HSlider" parent="." unique_id=1711594786]
+layout_mode = 0
+offset_left = 966.0
+offset_top = 576.0
+offset_right = 1240.0
+offset_bottom = 600.0
+tooltip_text = "Adjust overall B-mode brightness."
+value = 50.0
+
+[node name="Focus" type="Label" parent="." unique_id=1820982974]
+layout_mode = 0
+offset_left = 662.0
+offset_top = 604.0
+offset_right = 707.0
+offset_bottom = 627.0
+theme_override_colors/font_color = Color(0.64705884, 0.7490196, 0.8, 1)
+theme_override_font_sizes/font_size = 16
+text = "Focus"
+
+[node name="FocusValue" type="Label" parent="." unique_id=343642744]
+layout_mode = 0
+offset_left = 870.0
+offset_top = 604.0
+offset_right = 871.0
+offset_bottom = 627.0
+theme_override_colors/font_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+theme_override_font_sizes/font_size = 16
+text = "50%"
+
+[node name="FocusSlider" type="HSlider" parent="." unique_id=355396626]
+layout_mode = 0
+offset_left = 662.0
+offset_top = 627.0
+offset_right = 936.0
+offset_bottom = 651.0
+tooltip_text = "Emphasize contrast at a fraction of the displayed depth."
+value = 50.0
+
+[node name="DynRange" type="Label" parent="." unique_id=293603851]
+layout_mode = 0
+offset_left = 966.0
+offset_top = 604.0
+offset_right = 1050.0
+offset_bottom = 627.0
+theme_override_colors/font_color = Color(0.64705884, 0.7490196, 0.8, 1)
+theme_override_font_sizes/font_size = 16
+text = "Dyn. range"
+
+[node name="RangeValue" type="Label" parent="." unique_id=57661341]
+layout_mode = 0
+offset_left = 1174.0
+offset_top = 604.0
+offset_right = 1175.0
+offset_bottom = 627.0
+theme_override_colors/font_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+theme_override_font_sizes/font_size = 16
+text = "60 dB"
+
+[node name="RangeSlider" type="HSlider" parent="." unique_id=1110751420]
+layout_mode = 0
+offset_left = 966.0
+offset_top = 627.0
+offset_right = 1240.0
+offset_bottom = 651.0
+tooltip_text = "A smaller range increases B-mode contrast."
+min_value = 35.0
+max_value = 95.0
+value = 60.0
+
+[node name="SmoothImage" type="Button" parent="." unique_id=1236063740]
+layout_mode = 0
+offset_left = 662.0
+offset_top = 659.0
+offset_right = 762.0
+offset_bottom = 699.0
+tooltip_text = "Reduce synthetic speckle."
+toggle_mode = true
+text = "Smooth"
+
+[node name="Flip" type="Button" parent="." unique_id=645840291]
+layout_mode = 0
+offset_left = 770.0
+offset_top = 659.0
+offset_right = 848.0
+offset_bottom = 699.0
+tooltip_text = "Mirror the sector and its marker horizontally."
+toggle_mode = true
+text = "L / R"
+
+[node name="TgcButton" type="Button" parent="." unique_id=1849370983]
+layout_mode = 0
+offset_left = 856.0
+offset_top = 659.0
+offset_right = 930.0
+offset_bottom = 699.0
+tooltip_text = "Adjust brightness independently at eight depths."
+toggle_mode = true
+text = "TGC"
+
+[node name="TgcPanel" type="Panel" parent="." unique_id=1182815833]
+visible = false
+layout_mode = 0
+offset_left = 32.0
+offset_top = 118.0
+offset_right = 624.0
+offset_bottom = 456.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_5poiv")
+
+[node name="Heading" type="Label" parent="TgcPanel" unique_id=576806070]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 15.0
+offset_right = 25.0
+offset_bottom = 38.0
+text = "Time gain compensation   /   Near to far"
+
+[node name="Done" type="Button" parent="TgcPanel" unique_id=1797249741]
+layout_mode = 0
+offset_left = 480.0
+offset_top = 8.0
+offset_right = 568.0
+offset_bottom = 48.0
+text = "Done"
+
+[node name="Title0" type="Label" parent="TgcPanel" unique_id=814589371]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 58.0
+offset_right = 25.0
+offset_bottom = 81.0
+text = "Depth 0%"
+
+[node name="Band0" type="HSlider" parent="TgcPanel" unique_id=2054619862]
+layout_mode = 0
+offset_left = 155.0
+offset_top = 58.0
+offset_right = 553.0
+offset_bottom = 83.0
+min_value = -80.0
+max_value = 80.0
+tick_count = 3
+
+[node name="Title1" type="Label" parent="TgcPanel" unique_id=2102758451]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 93.0
+offset_right = 25.0
+offset_bottom = 116.0
+text = "Depth 14%"
+
+[node name="Band1" type="HSlider" parent="TgcPanel" unique_id=181487150]
+layout_mode = 0
+offset_left = 155.0
+offset_top = 93.0
+offset_right = 553.0
+offset_bottom = 118.0
+min_value = -80.0
+max_value = 80.0
+tick_count = 3
+
+[node name="Title2" type="Label" parent="TgcPanel" unique_id=1079728995]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 128.0
+offset_right = 25.0
+offset_bottom = 151.0
+text = "Depth 29%"
+
+[node name="Band2" type="HSlider" parent="TgcPanel" unique_id=1252103805]
+layout_mode = 0
+offset_left = 155.0
+offset_top = 128.0
+offset_right = 553.0
+offset_bottom = 153.0
+min_value = -80.0
+max_value = 80.0
+tick_count = 3
+
+[node name="Title3" type="Label" parent="TgcPanel" unique_id=1545031081]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 163.0
+offset_right = 25.0
+offset_bottom = 186.0
+text = "Depth 43%"
+
+[node name="Band3" type="HSlider" parent="TgcPanel" unique_id=739297130]
+layout_mode = 0
+offset_left = 155.0
+offset_top = 163.0
+offset_right = 553.0
+offset_bottom = 188.0
+min_value = -80.0
+max_value = 80.0
+tick_count = 3
+
+[node name="Title4" type="Label" parent="TgcPanel" unique_id=723160227]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 198.0
+offset_right = 25.0
+offset_bottom = 221.0
+text = "Depth 57%"
+
+[node name="Band4" type="HSlider" parent="TgcPanel" unique_id=1474765857]
+layout_mode = 0
+offset_left = 155.0
+offset_top = 198.0
+offset_right = 553.0
+offset_bottom = 223.0
+min_value = -80.0
+max_value = 80.0
+tick_count = 3
+
+[node name="Title5" type="Label" parent="TgcPanel" unique_id=61669839]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 233.0
+offset_right = 25.0
+offset_bottom = 256.0
+text = "Depth 71%"
+
+[node name="Band5" type="HSlider" parent="TgcPanel" unique_id=1212937759]
+layout_mode = 0
+offset_left = 155.0
+offset_top = 233.0
+offset_right = 553.0
+offset_bottom = 258.0
+min_value = -80.0
+max_value = 80.0
+tick_count = 3
+
+[node name="Title6" type="Label" parent="TgcPanel" unique_id=578806319]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 268.0
+offset_right = 25.0
+offset_bottom = 291.0
+text = "Depth 86%"
+
+[node name="Band6" type="HSlider" parent="TgcPanel" unique_id=1821561130]
+layout_mode = 0
+offset_left = 155.0
+offset_top = 268.0
+offset_right = 553.0
+offset_bottom = 293.0
+min_value = -80.0
+max_value = 80.0
+tick_count = 3
+
+[node name="Title7" type="Label" parent="TgcPanel" unique_id=1522766624]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 303.0
+offset_right = 25.0
+offset_bottom = 326.0
+text = "Depth 100%"
+
+[node name="Band7" type="HSlider" parent="TgcPanel" unique_id=1830574244]
+layout_mode = 0
+offset_left = 155.0
+offset_top = 303.0
+offset_right = 553.0
+offset_bottom = 328.0
+min_value = -80.0
+max_value = 80.0
+tick_count = 3
+
+[node name="AutoImage" type="Button" parent="." unique_id=835222609]
+layout_mode = 0
+offset_left = 938.0
+offset_top = 659.0
+offset_right = 1020.0
+offset_bottom = 699.0
+tooltip_text = "Normalize gain and contrast, smooth speckle and focus at target depth."
+text = "Auto"
+
+[node name="Freeze" type="Button" parent="." unique_id=431653875]
+layout_mode = 0
+offset_left = 1028.0
+offset_top = 659.0
+offset_right = 1242.0
+offset_bottom = 699.0
+toggle_mode = true
+text = "Freeze   [Space]"
+
+[node name="Shortcuts" type="ColorRect" parent="." unique_id=1156201197]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 456.0
+offset_right = 624.0
+offset_bottom = 514.0
+mouse_filter = 2
+color = Color(0.0627451, 0.15294118, 0.2, 1)
+
+[node name="Shortcut0" type="HBoxContainer" parent="Shortcuts" unique_id=1065619701]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 8.0
+offset_bottom = 6.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Keys" type="Label" parent="Shortcuts/Shortcut0" unique_id=2013420228]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3137255, 0.92156863, 0.79607844, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_2cjbq")
+text = "Left drag"
+
+[node name="Description" type="Label" parent="Shortcuts/Shortcut0" unique_id=1986105707]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+theme_override_font_sizes/font_size = 14
+text = "Move probe"
+
+[node name="Shortcut1" type="HBoxContainer" parent="Shortcuts" unique_id=873049876]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 32.0
+offset_right = 8.0
+offset_bottom = 32.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Keys" type="Label" parent="Shortcuts/Shortcut1" unique_id=836122262]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3137255, 0.92156863, 0.79607844, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_chjal")
+text = "Right drag"
+
+[node name="Description" type="Label" parent="Shortcuts/Shortcut1" unique_id=1806288033]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+theme_override_font_sizes/font_size = 14
+text = "Orbit camera"
+
+[node name="Shortcut2" type="HBoxContainer" parent="Shortcuts" unique_id=1573039892]
+layout_mode = 0
+offset_left = 213.0
+offset_top = 6.0
+offset_right = 213.0
+offset_bottom = 6.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Keys" type="Label" parent="Shortcuts/Shortcut2" unique_id=609802322]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3137255, 0.92156863, 0.79607844, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_cjqg0")
+text = "Q / E"
+
+[node name="Description" type="Label" parent="Shortcuts/Shortcut2" unique_id=257301444]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+theme_override_font_sizes/font_size = 14
+text = "Rotate probe"
+
+[node name="Shortcut3" type="HBoxContainer" parent="Shortcuts" unique_id=1403094308]
+layout_mode = 0
+offset_left = 213.0
+offset_top = 32.0
+offset_right = 213.0
+offset_bottom = 32.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Keys" type="Label" parent="Shortcuts/Shortcut3" unique_id=1650825443]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3137255, 0.92156863, 0.79607844, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_vchkt")
+text = "Space"
+
+[node name="Description" type="Label" parent="Shortcuts/Shortcut3" unique_id=1641032089]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+theme_override_font_sizes/font_size = 14
+text = "Freeze / resume"
+
+[node name="Shortcut4" type="HBoxContainer" parent="Shortcuts" unique_id=1216732046]
+layout_mode = 0
+offset_left = 432.0
+offset_top = 6.0
+offset_right = 432.0
+offset_bottom = 6.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Keys" type="Label" parent="Shortcuts/Shortcut4" unique_id=959260350]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3137255, 0.92156863, 0.79607844, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_txyw0")
+text = "R"
+
+[node name="Description" type="Label" parent="Shortcuts/Shortcut4" unique_id=1214736838]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+theme_override_font_sizes/font_size = 14
+text = "Reset view"
+
+[node name="Shortcut5" type="HBoxContainer" parent="Shortcuts" unique_id=2113905031]
+layout_mode = 0
+offset_left = 432.0
+offset_top = 32.0
+offset_right = 432.0
+offset_bottom = 32.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Keys" type="Label" parent="Shortcuts/Shortcut5" unique_id=797314840]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3137255, 0.92156863, 0.79607844, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_vc5cj")
+text = "Wheel / pinch"
+
+[node name="Description" type="Label" parent="Shortcuts/Shortcut5" unique_id=1840925418]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92941177, 0.9647059, 0.98039216, 1)
+theme_override_font_sizes/font_size = 14
+text = "Zoom"
+
+[editable path="Exam/Patient/BorderCollie"]
+[editable path="Exam/Patient/Probe/Convex"]

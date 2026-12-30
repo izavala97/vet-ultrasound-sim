@@ -1,4 +1,7 @@
-uniform vec3 body;
+uniform float half_length;
+uniform vec3 chest;
+uniform vec3 waist;
+uniform vec3 hips;
 uniform vec3 centers[6];
 uniform vec3 radii[6];
 uniform vec3 palette[6];
@@ -9,7 +12,9 @@ uniform float heart_scale = 1.0;
 
 // Negative IDs distinguish abdominal layers from the indexed organ volumes.
 int tissue(vec3 point, out float distance_to_center) {
-	distance_to_center = length(point / body);
+	vec3 ring = mix(chest, waist, smoothstep(-0.55, 0.85, point.x));
+	ring = mix(ring, hips, smoothstep(0.85, 1.75, point.x));
+	distance_to_center = length(vec3(point.x / half_length, (point.y - ring.x) / ring.y, point.z / ring.z));
 	if (distance_to_center > 1.0) return -5;
 	for (int i = 0; i < 6; i++) {
 		float d = length((point - centers[i]) / radii[i]);

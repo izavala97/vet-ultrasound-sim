@@ -4,10 +4,11 @@ render_mode unshaded, cull_disabled, depth_draw_never, depth_test_disabled, shad
 #include "res://scripts/section.gdshaderinc"
 
 uniform bool frozen;
-varying vec3 world_point;
+uniform mat4 scan_plane;
+varying vec3 patient_point;
 
 void vertex() {
-	world_point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	patient_point = (scan_plane * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
@@ -16,7 +17,7 @@ void fragment() {
 	float edge = (linear_array ? 1.0 : ray.y * aperture) - abs(ray.x);
 	if (edge < 0.0 || r > 1.0) discard;
 	float d;
-	int id = tissue(world_point, d);
+	int id = tissue(patient_point, d);
 	vec3 tint = layer_color(id, d);
 	float line = min(min(edge, 1.0 - r), abs(ray.x));
 	bool border = line < 0.012;
