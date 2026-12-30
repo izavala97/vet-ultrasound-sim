@@ -1,0 +1,302 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Simulation only\nNot for clinical use"
+msgstr "Solo simulación\nSin uso clínico"
+
+msgid "Reset"
+msgstr "Reiniciar"
+
+msgid "Chihuahua   /   Small dog"
+msgstr "Chihuahua   /   Perro pequeño"
+
+msgid "Border Collie   /   Medium dog"
+msgstr "Border collie   /   Perro mediano"
+
+msgid "German Shepherd   /   Large dog"
+msgstr "Pastor alemán   /   Perro grande"
+
+msgid "Domestic cat   /   Feline"
+msgstr "Gato doméstico   /   Felino"
+
+msgid "Select a transducer. Phased array starts the simulated heart exercise."
+msgstr "Elige un transductor. El sectorial inicia el ejercicio de simulación cardíaca."
+
+msgid "Convex   /   Abdomen"
+msgstr "Convexo   /   Abdomen"
+
+msgid "Microconvex   /   Compact"
+msgstr "Microconvexo   /   Compacto"
+
+msgid "Linear   /   Superficial"
+msgstr "Lineal   /   Superficial"
+
+msgid "Phased array   /   Cardiac"
+msgstr "Sectorial   /   Cardíaco"
+
+msgid "01    Patient"
+msgstr "01    Paciente"
+
+msgid "02    Scan"
+msgstr "02    Ecografía"
+
+msgid "Anatomy + beam"
+msgstr "Anatomía + haz"
+
+msgid "Hide anatomy"
+msgstr "Ocultar anatomía"
+
+msgid "Reveal the organs and the current scan plane."
+msgstr "Muestra los órganos y el plano de exploración actual."
+
+msgid "Beam view"
+msgstr "Ver haz"
+
+msgid "Top view"
+msgstr "Vista superior"
+
+msgid "Follow the scan plane in close-up as the probe turns."
+msgstr "Sigue de cerca el plano de exploración al girar la sonda."
+
+msgid "HEAD"
+msgstr "CABEZA"
+
+msgid "TAIL"
+msgstr "COLA"
+
+msgid "Patient left"
+msgstr "Izquierda del paciente"
+
+msgid "Layers"
+msgstr "Capas"
+
+msgid "Show the tissue types sampled by the beam."
+msgstr "Muestra los tipos de tejido que atraviesa el haz."
+
+msgid "B-mode"
+msgstr "Modo B"
+
+msgid "Return to the grayscale image."
+msgstr "Vuelve a la imagen en escala de grises."
+
+msgid "Measure"
+msgstr "Medir"
+
+msgid "Freeze, then click two points inside the sector."
+msgstr "Congela la imagen y haz clic en dos puntos del área de exploración."
+
+msgid "FROZEN"
+msgstr "EN PAUSA"
+
+msgid "LIVE"
+msgstr "EN VIVO"
+
+msgid "Tip %s cm"
+msgstr "Punta: %s cm"
+
+msgid "Find"
+msgstr "Buscar"
+
+msgid "Liver"
+msgstr "Hígado"
+
+msgid "Left kidney"
+msgstr "Riñón izquierdo"
+
+msgid "Right kidney"
+msgstr "Riñón derecho"
+
+msgid "Spleen"
+msgstr "Bazo"
+
+msgid "Bladder"
+msgstr "Vejiga"
+
+msgid "Heart"
+msgstr "Corazón"
+
+msgid "Show position"
+msgstr "Ver posición"
+
+msgid "Rotate 90°"
+msgstr "Girar 90°"
+
+msgid "Rotate"
+msgstr "Rotación"
+
+msgid "Turn the image plane around the vertical axis."
+msgstr "Gira el plano de la imagen sobre el eje vertical."
+
+msgid "Tilt"
+msgstr "Inclinación"
+
+msgid "Steer the beam without sliding the probe."
+msgstr "Orienta el haz sin deslizar la sonda."
+
+msgid "Depth"
+msgstr "Profundidad"
+
+msgid "Set the displayed range in simulated centimeters."
+msgstr "Ajusta la profundidad visible en centímetros simulados."
+
+msgid "Gain"
+msgstr "Ganancia"
+
+msgid "Adjust overall B-mode brightness."
+msgstr "Ajusta el brillo general en modo B."
+
+msgid "Focus"
+msgstr "Foco"
+
+msgid "Emphasize contrast at a fraction of the displayed depth."
+msgstr "Resalta el contraste a un porcentaje de la profundidad visible."
+
+msgid "Dyn. range"
+msgstr "Rango dinámico"
+
+msgid "A smaller range increases B-mode contrast."
+msgstr "Un rango menor aumenta el contraste en modo B."
+
+msgid "Smooth"
+msgstr "Suavizar"
+
+msgid "Reduce synthetic speckle."
+msgstr "Reduce el granulado simulado."
+
+msgid "L / R"
+msgstr "I / D"
+
+msgid "Mirror the sector and its marker horizontally."
+msgstr "Invierte la imagen y su marcador de izquierda a derecha."
+
+msgid "Adjust brightness independently at eight depths."
+msgstr "Ajusta el brillo por separado en ocho niveles de profundidad."
+
+msgid "Normalize gain and contrast, smooth speckle and focus at target depth."
+msgstr "Normaliza la ganancia y el contraste, reduce el granulado y enfoca el objetivo."
+
+msgid "Freeze   [Space]"
+msgstr "Congelar   [Espacio]"
+
+msgid "Resume   [Space]"
+msgstr "Reanudar   [Espacio]"
+
+msgid "Left drag"
+msgstr "Arrastre izq."
+
+msgid "Move probe"
+msgstr "Mover sonda"
+
+msgid "Right drag"
+msgstr "Arrastre der."
+
+msgid "Orbit camera"
+msgstr "Girar cámara"
+
+msgid "Rotate probe"
+msgstr "Girar sonda"
+
+msgid "Reset view"
+msgstr "Restaurar vista"
+
+msgid "Wheel / pinch"
+msgstr "Rueda / pinza"
+
+msgid "Reset camera angle and zoom"
+msgstr "Restaurar el ángulo de la cámara y el zoom"
+
+msgid "Space"
+msgstr "Espacio"
+
+msgid "Freeze / resume"
+msgstr "Congelar / reanudar"
+
+msgid "Outside the scan area. Move closer to the torso."
+msgstr "Fuera del área de exploración. Acerca la sonda al torso."
+
+msgid "Switch to the top view to reposition the probe."
+msgstr "Vuelve a la vista superior para mover la sonda."
+
+msgid "Drag on the torso. The teal dot marks the probe's left edge."
+msgstr "Arrastra sobre el torso. El punto turquesa marca la izquierda de la sonda."
+
+msgid "Beyond body"
+msgstr "Fuera del cuerpo"
+
+msgid "%s / boundary"
+msgstr "%s / borde"
+
+msgid "Heart / cavity"
+msgstr "Corazón / cavidad"
+
+msgid "Heart / muscle"
+msgstr "Corazón / miocardio"
+
+msgid "%s / sinus"
+msgstr "%s / seno renal"
+
+msgid "%s / medulla"
+msgstr "%s / médula"
+
+msgid "%s / cortex"
+msgstr "%s / corteza"
+
+msgid "Bladder / fluid"
+msgstr "Vejiga / líquido"
+
+msgid "Skin"
+msgstr "Piel"
+
+msgid "Fat"
+msgstr "Grasa"
+
+msgid "Muscle"
+msgstr "Músculo"
+
+msgid "Soft tissue"
+msgstr "Tejido blando"
+
+msgid "Distance: %s cm   /   Click to start a new measurement."
+msgstr "Distancia: %s cm   /   Haz clic para iniciar otra medición."
+
+msgid "Click the second point."
+msgstr "Haz clic en el segundo punto."
+
+msgid "Click two points in the frozen sector."
+msgstr "Haz clic en dos puntos de la imagen congelada."
+
+msgid "%s    /    %s cm deep"
+msgstr "%s    /    Profundidad: %s cm"
+
+msgid "Peach: skin   /   Gold: fat   /   Red: muscle   /   Hover for organ layers"
+msgstr "Salmón: piel   /   Dorado: grasa   /   Rojo: músculo   /   Señala una capa"
+
+msgid "Hover to identify tissue. Use Layers for a color map."
+msgstr "Pasa el cursor para identificar tejidos. Usa Capas para verlos en color."
+
+msgid "Time gain compensation   /   Near to far"
+msgstr "Ganancia por profundidad   /   De cerca a lejos"
+
+msgid "Done"
+msgstr "Listo"
+
+msgid "Depth %d%%"
+msgstr "Prof. %d%%"
+
+msgid "Move or tilt the probe. Center line is %s cm off target."
+msgstr "Mueve o inclina la sonda. El eje está a %s cm del objetivo."
+
+msgid "Aligned. Increase depth to include the target center."
+msgstr "Sonda alineada. Aumenta la profundidad para ver el centro del objetivo."
+
+msgid "Aligned. Raise gain to see the echoes."
+msgstr "Sonda alineada. Aumenta la ganancia para ver los ecos."
+
+msgid "%s centered. Rotate to compare sections."
+msgstr "Objetivo centrado: %s. Gira la sonda para comparar cortes."

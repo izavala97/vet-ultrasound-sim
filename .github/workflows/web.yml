@@ -1,0 +1,90 @@
+name: Godot web
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Install Godot 4.8 and single-threaded web templates
+        working-directory: ${{ runner.temp }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://github.com/godotengine/godot-builds/releases/download/4.8-stable
+          curl -fsSL --retry 3 "$base/Godot_v4.8-stable_linux.x86_64.zip" -o editor.zip
+          curl -fsSL --retry 3 "$base/Godot_v4.8-stable_export_templates.tpz" -o templates.tpz
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  editor.zip' | sha256sum -c -
+          echo 'b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  templates.tpz' | sha256sum -c -
+          unzip -q editor.zip
+          install -Dm755 Godot_v4.8-stable_linux.x86_64 "$RUNNER_TEMP/bin/godot"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          templates="$HOME/.local/share/godot/export_templates/4.8.stable"
+          mkdir -p "$templates"
+          unzip -qj templates.tpz 'templates/web_nothreads_*.zip' -d "$templates"
+
+      - name: Import, test both locales and export
+        run: python3 tools/build_web.py
+
+      - name: Smoke-test the exported game in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser"
+          "$RUNNER_TEMP/browser/bin/pip" install -r tools/requirements.txt
+          "$RUNNER_TEMP/browser/bin/python" tools/smoke_web.py
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: godot-web
+          path: build/web/
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AZURE_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+    concurrency: production
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: godot-web
+          path: site
+      - name: Publish the tested export
+        id: publish
+        uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1 # v1
+        with:
+          action: upload
+          app_location: site
+          skip_app_build: true
+          skip_api_build: true
+          production_branch: main
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+      - name: Check live content and MIME types
+        env:
+          SITE_URL: ${{ steps.publish.outputs.static_web_app_url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SITE_URL" == https://* ]]
+          for file in index.html index.js index.wasm index.pck; do
+            mime=$(curl -fsSL --retry 4 -o "$RUNNER_TEMP/$file" -w '%{content_type}' "${SITE_URL%/}/$file?rev=$GITHUB_SHA")
+            cmp "site/$file" "$RUNNER_TEMP/$file"
+            case "$file" in
+              index.wasm) [[ "$mime" == application/wasm* ]] ;;
+              index.pck) [[ "$mime" == application/octet-stream* ]] ;;
+            esac
+          done
