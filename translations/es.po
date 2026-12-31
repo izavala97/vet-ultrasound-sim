@@ -13,17 +13,26 @@ msgstr "Solo simulación\nSin uso clínico"
 msgid "Reset"
 msgstr "Reiniciar"
 
-msgid "Chihuahua   /   Small dog"
-msgstr "Chihuahua   /   Perro pequeño"
+msgid "Dog   /   15 kg"
+msgstr "Perro   /   15 kg"
 
-msgid "Border Collie   /   Medium dog"
-msgstr "Border collie   /   Perro mediano"
+msgid "Cat   /   4 kg"
+msgstr "Gato   /   4 kg"
 
-msgid "German Shepherd   /   Large dog"
-msgstr "Pastor alemán   /   Perro grande"
+msgid "Credits"
+msgstr "Créditos"
 
-msgid "Domestic cat   /   Feline"
-msgstr "Gato doméstico   /   Felino"
+msgid "Model credits"
+msgstr "Créditos de los modelos"
+
+msgid "Body meshes and textures: reshaped and posed for the exam."
+msgstr "Mallas y texturas: adaptadas a la postura de exploración."
+
+msgid "Organs: fitted to each body and converted to scan volumes."
+msgstr "Órganos: ajustados a cada cuerpo y convertidos en volúmenes de escaneo."
+
+msgid "Adapted organ meshes and scan volumes: CC BY-SA 4.0"
+msgstr "Mallas de órganos adaptadas y volúmenes de escaneo: CC BY-SA 4.0"
 
 msgid "Select a transducer. Phased array starts the simulated heart exercise."
 msgstr "Elige un transductor. El sectorial inicia el ejercicio de simulación cardíaca."
@@ -40,11 +49,17 @@ msgstr "Lineal   /   Superficial"
 msgid "Phased array   /   Cardiac"
 msgstr "Sectorial   /   Cardíaco"
 
-msgid "01    Patient"
-msgstr "01    Paciente"
+msgid "VET ULTRASOUND"
+msgstr "ECOGRAFÍA VET"
 
-msgid "02    Scan"
-msgstr "02    Ecografía"
+msgid "Choose a patient."
+msgstr "Elige un paciente."
+
+msgid "Patient"
+msgstr "Paciente"
+
+msgid "Scan"
+msgstr "Ecografía"
 
 msgid "Anatomy + beam"
 msgstr "Anatomía + haz"
@@ -100,8 +115,32 @@ msgstr "EN VIVO"
 msgid "Tip %s cm"
 msgstr "Punta: %s cm"
 
-msgid "Find"
-msgstr "Buscar"
+msgid "Choose a practice target."
+msgstr "Elige una estructura para practicar."
+
+msgid "Choose a practice target"
+msgstr "Elige una estructura para practicar"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Digestion & spleen"
+msgstr "Digestivo y bazo"
+
+msgid "Urogenital & adrenals"
+msgstr "Urogenital y suprarrenales"
+
+msgid "Thorax, vessels & nodes"
+msgstr "Tórax, vasos y ganglios"
+
+msgid "Isolate target"
+msgstr "Aislar objetivo"
+
+msgid "Show all"
+msgstr "Mostrar todo"
+
+msgid "Show only the selected structure in 3D. The scan still samples all tissues."
+msgstr "Muestra solo la estructura elegida en 3D. La ecografía sigue incluyendo todos los tejidos."
 
 msgid "Liver"
 msgstr "Hígado"
@@ -120,6 +159,78 @@ msgstr "Vejiga"
 
 msgid "Heart"
 msgstr "Corazón"
+
+msgid "Gallbladder"
+msgstr "Vesícula biliar"
+
+msgid "Stomach"
+msgstr "Estómago"
+
+msgid "Pancreas"
+msgstr "Páncreas"
+
+msgid "Duodenum"
+msgstr "Duodeno"
+
+msgid "Small intestine"
+msgstr "Intestino delgado"
+
+msgid "Cecum"
+msgstr "Ciego"
+
+msgid "Colon"
+msgstr "Colon"
+
+msgid "Left adrenal"
+msgstr "Suprarrenal izquierda"
+
+msgid "Right adrenal"
+msgstr "Suprarrenal derecha"
+
+msgid "Left ureter"
+msgstr "Uréter izquierdo"
+
+msgid "Right ureter"
+msgstr "Uréter derecho"
+
+msgid "Urethra"
+msgstr "Uretra"
+
+msgid "Aorta"
+msgstr "Aorta"
+
+msgid "Vena cava"
+msgstr "Vena cava"
+
+msgid "Portal vein"
+msgstr "Vena porta"
+
+msgid "Jejunal nodes"
+msgstr "Ganglios yeyunales"
+
+msgid "Iliac nodes"
+msgstr "Ganglios ilíacos"
+
+msgid "Left lung"
+msgstr "Pulmón izquierdo"
+
+msgid "Right lung"
+msgstr "Pulmón derecho"
+
+msgid "Diaphragm"
+msgstr "Diafragma"
+
+msgid "Esophagus"
+msgstr "Esófago"
+
+msgid "Trachea"
+msgstr "Tráquea"
+
+msgid "Uterus"
+msgstr "Útero"
+
+msgid "Ovaries"
+msgstr "Ovarios"
 
 msgid "Show position"
 msgstr "Ver posición"
@@ -181,11 +292,14 @@ msgstr "Ajusta el brillo por separado en ocho niveles de profundidad."
 msgid "Normalize gain and contrast, smooth speckle and focus at target depth."
 msgstr "Normaliza la ganancia y el contraste, reduce el granulado y enfoca el objetivo."
 
-msgid "Freeze   [Space]"
-msgstr "Congelar   [Espacio]"
+msgid "Freeze"
+msgstr "Congelar"
 
-msgid "Resume   [Space]"
-msgstr "Reanudar   [Espacio]"
+msgid "Resume"
+msgstr "Reanudar"
+
+msgid "Freeze or resume acquisition (Space)."
+msgstr "Congela o reanuda la imagen (Espacio)."
 
 msgid "Left drag"
 msgstr "Arrastre izq."
@@ -247,8 +361,29 @@ msgstr "%s / médula"
 msgid "%s / cortex"
 msgstr "%s / corteza"
 
-msgid "Bladder / fluid"
-msgstr "Vejiga / líquido"
+msgid "%s / fluid"
+msgstr "%s / líquido"
+
+msgid "%s / lumen"
+msgstr "%s / luz"
+
+msgid "%s / mucosal surface"
+msgstr "%s / superficie mucosa"
+
+msgid "%s / mucosa"
+msgstr "%s / mucosa"
+
+msgid "%s / submucosa"
+msgstr "%s / submucosa"
+
+msgid "%s / muscularis"
+msgstr "%s / capa muscular"
+
+msgid "%s / serosa"
+msgstr "%s / serosa"
+
+msgid "%s / adventitia"
+msgstr "%s / adventicia"
 
 msgid "Skin"
 msgstr "Piel"
@@ -274,11 +409,11 @@ msgstr "Haz clic en dos puntos de la imagen congelada."
 msgid "%s    /    %s cm deep"
 msgstr "%s    /    Profundidad: %s cm"
 
-msgid "Peach: skin   /   Gold: fat   /   Red: muscle   /   Hover for organ layers"
-msgstr "Salmón: piel   /   Dorado: grasa   /   Rojo: músculo   /   Señala una capa"
+msgid "Point to a layer for details."
+msgstr "Señala una capa para ver los detalles."
 
-msgid "Hover to identify tissue. Use Layers for a color map."
-msgstr "Pasa el cursor para identificar tejidos. Usa Capas para verlos en color."
+msgid "Point to tissue to see its name and depth."
+msgstr "Señala un tejido para ver su nombre y profundidad."
 
 msgid "Time gain compensation   /   Near to far"
 msgstr "Ganancia por profundidad   /   De cerca a lejos"

@@ -1,27 +1,26 @@
 # BrainBeam Vet
 
-A browser-first Godot 4.8 prototype for exploring how patient size, transducer choice, position and console settings change synthetic abdominal and cardiac ultrasound images. BrainBeam is fictional. The interface and procedural artwork are original and are not a reproduction of a commercial scanner.
+A browser-first Godot 4.8 simulator for practicing probe positioning and comparing a moving 3D patient with a synthetic ultrasound slice. BrainBeam is fictional, not a reproduction of a commercial scanner.
 
 **Simulation only.** The models, measurements and echoes are illustrative, not validated against patients or equipment. Do not use them to diagnose, choose settings for real animals or learn unsupervised scanning. For actual equipment, use the manufacturer's manual and supervised veterinary training.
 
-## Play
+## Run
 
-Open `project.godot` in Godot 4.8 and press **F5**, or [export and serve the web build](docs/deployment.md). Use a desktop browser with WebGL 2 and a mouse.
+- [Open the published build](https://mango-beach-0b4c92a10.3.azurestaticapps.net) in a WebGL 2 browser. Use landscape orientation on tablets. The published version may differ from the working tree.
+- To try local changes, open `project.godot` in Godot 4.8 and press **F5**, or [build and serve the web release](docs/deployment.md#run-locally).
 
-Use the **English / Español** selector beside Reset to switch languages without losing the current scan or measurements. Each launch starts in Spanish if the system or browser reports a Spanish locale, and in English otherwise.
+## First exercise
 
-The patient panel includes a shortcut guide. **Left-drag** on the torso to move the probe, **right-drag** in the 3D view to orbit, and **scroll or pinch with two fingers** to zoom. Use **Q / E** to rotate the probe and **Space** to freeze or resume. Press **R** or tap the zoom percentage to reset the camera.
-
-1. Select a Chihuahua, Border Collie, German Shepherd or domestic cat.
-2. Start with **Bladder** and press **Show position**. Look for a dark oval in the simulated sector. Toggle **Anatomy + beam** to compare the model with the image.
-3. Drag the probe away, then try to center the target again without the overlay. Compare **Rotate** at 0° and 90°. Change **Depth** and **Gain** separately.
-4. Choose **Left kidney**, press **Show position**, then select **Beam view** and **Layers**. Hover over the colored bands and compare the linked white marker with the slice. Switch back to **B-mode** to see the corresponding echoes.
-5. Press **Space** to freeze or resume. Try **Measure** for two-point calipers, or open **TGC** in live B-mode to change brightness by depth.
-6. Choose **Phased array / Cardiac** in the top bar to center a simplified pulsing heart. Compare **Beam view** with **Top view**. Switch between a Chihuahua and German Shepherd in top view: the 10 cm reference and probe stay the same size.
+1. Pick **Dog / 15 kg** or **Cat / 4 kg**, then choose a probe. Use **English / Español** at any time without losing a frozen measurement.
+2. Click **Bladder** below the patient to open the color-coded picker. Choose **Left kidney** and press **Show position**. Amber guidance means an adjustment is needed; teal confirms alignment.
+3. Switch to **Layers** and **Beam view**. Point at a band to see its tissue name and depth. **Isolate target** hides neighboring organs in 3D but leaves the full scan intact.
+4. Return to **Top view**. Drag or tap on the torso to move the probe. Right-drag to orbit; scroll or pinch to zoom. **R** or the zoom percentage resets the camera.
+5. Rotate the probe with **Q / E**, freeze with **Space** and use **Measure** to mark two points. Resume and select **B-mode** to adjust gain, focus or TGC.
 
 ## Documentation
 
 - [Mechanics and practice exercises](docs/mechanics.md)
 - [Development and verification](docs/development.md)
 - [Art assets and model limitations](docs/art-assets.md)
+- [Model credits, anatomical references and licenses](art/SOURCES.md)
 - [Web export, GitHub Actions and Azure deployment](docs/deployment.md)

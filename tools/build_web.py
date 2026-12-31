@@ -6,6 +6,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+import brotli
+
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "build" / "web"
@@ -37,6 +39,11 @@ def main():
         for name in ("index.html", "index.js", "index.wasm", "index.pck"):
             if not (site / name).stat().st_size:
                 raise SystemExit(f"Empty web asset: {name}")
+        # Static Web Apps negotiates this sibling automatically. Keep the raw fallback.
+        wasm = (site / "index.wasm").read_bytes()
+        compressed = brotli.compress(wasm, quality=9)
+        (site / "index.wasm.br").write_bytes(compressed)
+        print(f"Engine: {len(wasm):,} bytes raw, {len(compressed):,} bytes with Brotli")
         config = {
             "mimeTypes": {".wasm": "application/wasm", ".pck": "application/octet-stream"},
             "globalHeaders": {"Cache-Control": "no-cache"},

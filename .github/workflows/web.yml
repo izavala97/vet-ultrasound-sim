@@ -36,12 +36,13 @@ jobs:
           unzip -qj templates.tpz 'templates/web_nothreads_*.zip' -d "$templates"
 
       - name: Import, test both locales and export
-        run: python3 tools/build_web.py
-
-      - name: Smoke-test the exported game in Chrome
         run: |
           python3 -m venv "$RUNNER_TEMP/browser"
           "$RUNNER_TEMP/browser/bin/pip" install -r tools/requirements.txt
+          "$RUNNER_TEMP/browser/bin/python" tools/build_web.py
+
+      - name: Smoke-test the exported game in Chrome
+        run: |
           "$RUNNER_TEMP/browser/bin/python" tools/smoke_web.py
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -81,7 +82,7 @@ jobs:
           set -euo pipefail
           [[ "$SITE_URL" == https://* ]]
           for file in index.html index.js index.wasm index.pck; do
-            mime=$(curl -fsSL --retry 4 -o "$RUNNER_TEMP/$file" -w '%{content_type}' "${SITE_URL%/}/$file?rev=$GITHUB_SHA")
+            mime=$(curl -fsSL --compressed --retry 4 -o "$RUNNER_TEMP/$file" -w '%{content_type}' "${SITE_URL%/}/$file?rev=$GITHUB_SHA")
             cmp "site/$file" "$RUNNER_TEMP/$file"
             case "$file" in
               index.wasm) [[ "$mime" == application/wasm* ]] ;;

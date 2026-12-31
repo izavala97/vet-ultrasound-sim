@@ -1,26 +1,31 @@
 extends Control
 
 const Patient := preload("res://scripts/patient.gd")
+const TargetPicker := preload("res://scripts/target_picker.gd")
 const MINT := Color("50ebcb")
 const WHITE := Color("edf6fa")
 const MUTED := Color("a5bfcc")
+const AMBER := Color("ffd18c")
 const VIEW := Rect2(32, 118, 592, 338)
 const SCREEN := Rect2(656, 118, 592, 370)
 const UNITS := ["°", "°", " cm", "%", "%", " dB"]
 const LOCALES := ["en", "es"]
+const MOTION_INTERVAL := 1.0 / 30.0
 
 @onready var patient: Patient = $Exam/Patient
+@onready var exam_view := SubViewport.new()
+@onready var scan_view := SubViewport.new()
+@onready var scan := patient.scan
 var touches: Dictionary[int, Vector2] = {}
 var pinching := false
-var beat_time := 0.0
-var heart_scale := 1.0
-var scan := ShaderMaterial.new()
 var point: Vector2
 var bands: Array[HSlider] = []
 var band_titles: Array[Label] = []
 var marks: Array[Vector2] = []
 var hover := Vector2.INF
 var dragging := false
+var outside_scan := false
+var motion_elapsed := 0.0
 
 
 @onready var language: OptionButton = $Language
@@ -28,9 +33,10 @@ var dragging := false
 @onready var probes: OptionButton = $Probes
 @onready var scale_bar: Control = $ScaleBar
 @onready var zoom_button: Button = $ZoomButton
-@onready var target: OptionButton = $Target
+@onready var target: TargetPicker = $Target
 @onready var freeze: Button = $Freeze
 @onready var anatomy: Button = $Anatomy
+@onready var isolate: Button = $Isolate
 @onready var side: Button = $Side
 @onready var layers: Button = $Layers
 @onready var smooth_image: Button = $SmoothImage
@@ -58,7 +64,10 @@ func _ready() -> void:
 	patient.select_profile(profiles.selected as Patient.Profile)
 	patient.select_probe(probes.selected as Patient.Probe)
 	point = patient.start
+	target.set_palette(patient.palette)
 	$Reset.pressed.connect(_reset)
+	$Credits.pressed.connect(func(): $CreditsDialog.popup_centered())
+	$CreditsDialog/Sources/Header/Close.pressed.connect($CreditsDialog.hide)
 	profiles.item_selected.connect(_change_patient)
 	probes.item_selected.connect(_change_probe)
 	language.selected = 1 if TranslationServer.get_locale().begins_with("es") else 0
@@ -66,6 +75,7 @@ func _ready() -> void:
 	zoom_button.pressed.connect(func(): _side_view(side.button_pressed))
 	_scan_view()
 	anatomy.toggled.connect(_toggle_anatomy)
+	isolate.toggled.connect(func(_enabled): _update_isolation())
 	side.toggled.connect(_side_view)
 	layers.toggled.connect(_layer_view)
 	b_mode.pressed.connect(func():
@@ -75,22 +85,30 @@ func _ready() -> void:
 	measure.toggled.connect(_measure_mode)
 	_toggle_anatomy(false)
 	_side_view(false)
-	target.item_selected.connect(func(_index): _refresh())
+	target.item_selected.connect(func(_index):
+		_update_isolation()
+		outside_scan = false
+		_update_feedback()
+	)
 	$ShowPosition.pressed.connect(_locate)
 	quarter_turn.pressed.connect(_quarter_turn)
-	smooth_image.toggled.connect(func(_enabled): _refresh())
-	flip.toggled.connect(func(_enabled): _refresh())
+	smooth_image.toggled.connect(func(_enabled): _refresh(false))
+	flip.toggled.connect(func(_enabled): _refresh(false))
 	auto_image.pressed.connect(_auto_image)
+	freeze.icon = freeze.get_theme_icon("pause", "Button")
 	freeze.toggled.connect(_set_frozen)
-	for slider in sliders:
-		slider.value_changed.connect(func(_value): _refresh())
-	tgc_button.toggled.connect(func(enabled): tgc_panel.visible = enabled)
+	for i in sliders.size():
+		sliders[i].value_changed.connect(func(_value): _refresh(i < 3))
+	tgc_button.toggled.connect(func(enabled):
+		tgc_panel.visible = enabled
+		_redraw_patient()
+	)
 	$TgcPanel/Done.pressed.connect(func(): tgc_button.button_pressed = false)
 	for i in 8:
 		band_titles.append(tgc_panel.get_node("Title%d" % i))
 		var band: HSlider = tgc_panel.get_node("Band%d" % i)
 		bands.append(band)
-		band.value_changed.connect(func(_value): _refresh())
+		band.value_changed.connect(func(_value): _refresh(false))
 	_change_language(language.selected)
 
 
@@ -104,13 +122,20 @@ func _change_language(index: int) -> void:
 func _process(delta: float) -> void:
 	if freeze.button_pressed:
 		return
-	beat_time = fmod(beat_time + delta, 0.8)
-	heart_scale = 0.92 + 0.08 * cos(TAU * beat_time / 0.8)
-	patient.heart.scale = patient.radii[Patient.HEART] / patient.organs.scale * heart_scale
-	patient.section.set_shader_parameter("heart_scale", heart_scale)
-	scan.set_shader_parameter("heart_scale", heart_scale)
+	# Keep motion independent of high-refresh screens; input still redraws immediately.
+	motion_elapsed += delta
+	if motion_elapsed < MOTION_INTERVAL:
+		return
+	var elapsed := motion_elapsed - fmod(motion_elapsed, MOTION_INTERVAL)
+	motion_elapsed -= elapsed
+	patient.advance_motion(elapsed)
+	scan_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	if anatomy.button_pressed:
+		_redraw_patient()
+	if not outside_scan:
+		_update_feedback()
 	if hover != Vector2.INF:
-		_show_sample(hover)
+		_update_readout(_sample(hover))
 
 
 func _change_probe(index: int) -> void:
@@ -125,25 +150,27 @@ func _change_probe(index: int) -> void:
 
 
 func _change_patient(index: int) -> void:
+	motion_elapsed = 0.0
 	patient.select_profile(index as Patient.Profile)
-	patient.configure_section(scan)
+	target.set_palette(patient.palette)
 	_reset()
-	_toggle_anatomy(false)
 
 
 func _patient_view() -> void:
-	var viewport := SubViewport.new()
-	viewport.size = Vector2i(VIEW.size)
-	viewport.msaa_3d = Viewport.MSAA_2X
-	viewport.own_world_3d = true
-	add_child(viewport)
+	exam_view.size = Vector2i(VIEW.size)
+	exam_view.msaa_3d = Viewport.MSAA_2X
+	exam_view.mesh_lod_threshold = 1.5
+	exam_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	exam_view.own_world_3d = true
+	exam_view.gui_disable_input = true
+	add_child(exam_view)
 	# Keep the exam in the editor's 3D world until the console needs its own render target.
-	$Exam.reparent(viewport, false)
+	$Exam.reparent(exam_view, false)
 	var image: TextureRect = $PatientImage
-	image.texture = viewport.get_texture()
+	image.texture = exam_view.get_texture()
 	image.gui_input.connect(_handle_probe)
 	scale_bar.draw.connect(func():
-		var end := VIEW.size.x * 10.0 / (patient.camera.size * patient.cm_per_unit)
+		var end := VIEW.size.x * 10.0 / (patient.camera.size * Patient.CM_PER_UNIT)
 		scale_bar.draw_rect(Rect2(-8, -12, end + 76, 24), Color("091622cc"))
 		scale_bar.draw_line(Vector2.ZERO, Vector2(end, 0), WHITE, 2)
 		for x in [0.0, end]:
@@ -153,11 +180,18 @@ func _patient_view() -> void:
 
 
 func _scan_view() -> void:
-	scan.shader = preload("res://scripts/scan.gdshader")
-	patient.configure_section(scan)
-	var image: ColorRect = $ScanImage
-	image.color = WHITE
-	image.material = scan
+	# Keep scan resolution independent of browser pixel density and cache frozen slices.
+	scan_view.size = Vector2i(SCREEN.size)
+	scan_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	scan_view.disable_3d = true
+	scan_view.gui_disable_input = true
+	add_child(scan_view)
+	var sector := ColorRect.new()
+	sector.size = SCREEN.size
+	sector.material = scan
+	scan_view.add_child(sector)
+	var image: TextureRect = $ScanImage
+	image.texture = scan_view.get_texture()
 	image.gui_input.connect(_inspect)
 	image.mouse_exited.connect(func(): _show_sample(Vector2.INF))
 	image.mouse_default_cursor_shape = Control.CURSOR_CROSS
@@ -217,7 +251,9 @@ func _handle_probe(event: InputEvent) -> void:
 func _place_probe(pixel: Vector2) -> void:
 	var hit := patient.pick(pixel)
 	if hit == Vector2.INF:
+		outside_scan = true
 		feedback.text = "Outside the scan area. Move closer to the torso."
+		feedback.modulate = AMBER
 		return
 	point = hit
 	_refresh()
@@ -258,12 +294,27 @@ func _touch_patient(event: InputEvent) -> void:
 func _toggle_anatomy(enabled: bool) -> void:
 	if not enabled:
 		side.button_pressed = false
+		isolate.button_pressed = false
+	isolate.visible = enabled
 	patient.show_anatomy(enabled)
 	anatomy.text = "Hide anatomy" if enabled else "Anatomy + beam"
 	patient.cursor.visible = enabled and hover != Vector2.INF
+	_redraw_patient()
+
+
+func _redraw_patient() -> void:
+	if not tgc_panel.visible:
+		exam_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+func _update_isolation() -> void:
+	patient.isolate_target(target.selected if isolate.button_pressed else -1)
+	isolate.text = "Show all" if isolate.button_pressed else "Isolate target"
+	_redraw_patient()
 
 
 func _update_orientation() -> void:
+	_redraw_patient()
 	zoom_button.text = "%d%%" % roundi(patient.zoom * 100)
 	var aligned := not side.button_pressed and patient.orbit.is_zero_approx() and is_equal_approx(patient.zoom, 1.0)
 	head.visible = aligned
@@ -282,7 +333,7 @@ func _side_view(enabled: bool) -> void:
 	guidance.text = "Switch to the top view to reposition the probe." if enabled else "Drag on the torso. The teal dot marks the probe's left edge."
 	if enabled:
 		anatomy.button_pressed = true
-		patient.update_beam(sliders[2].value / patient.cm_per_unit, freeze.button_pressed)
+		patient.update_beam(sliders[2].value / Patient.CM_PER_UNIT, freeze.button_pressed)
 	side.text = "Top view" if enabled else "Beam view"
 	dragging = false
 
@@ -308,7 +359,7 @@ func _sample(pixel: Vector2) -> Vector3:
 	var plane := Vector2((pixel.x - SCREEN.size.x / 2.0) / SCREEN.size.y, pixel.y / SCREEN.size.y - 0.06 + near_radius)
 	if flip.button_pressed:
 		plane.x = -plane.x
-	var depth := sliders[2].value / patient.cm_per_unit
+	var depth := sliders[2].value / Patient.CM_PER_UNIT
 	if kind == Patient.Probe.LINEAR:
 		if plane.y < 0 or plane.y > 0.86 or absf(plane.x) >= 0.43 * Patient.WIDTH_CM[kind] / sliders[2].value:
 			return Vector3.INF
@@ -321,16 +372,27 @@ func _sample(pixel: Vector2) -> Vector3:
 
 
 func _describe(point_3d: Vector3) -> String:
-	var wall := patient.wall_distance(point_3d)
+	var wall := patient.field_distance(Patient.WALL, point_3d)
 	if wall > 1.0:
 		return tr("Beyond body")
-	for i in Patient.NAMES.size():
-		var d: float = ((point_3d - patient.centers[i]) / patient.radii[i]).length()
-		if i == Patient.HEART:
-			d /= heart_scale
+	for i in Patient.names.size():
+		var d := patient.field_distance(i, point_3d)
 		if d > 1.0:
 			continue
-		var name_text := tr(Patient.NAMES[i])
+		var name_text := tr(Patient.names[i])
+		var organ := patient.parts[i].name
+		if organ in [&"Stomach", &"Duodenum", &"SmallIntestine", &"Cecum", &"Colon", &"Esophagus"]:
+			if d < 0.52:
+				return tr("%s / lumen") % name_text
+			if d < 0.58:
+				return tr("%s / mucosal surface") % name_text
+			if d < 0.73:
+				return tr("%s / mucosa") % name_text
+			if d < 0.80:
+				return tr("%s / submucosa") % name_text
+			if d < 0.92:
+				return tr("%s / muscularis") % name_text
+			return tr("%s / adventitia") % name_text if organ == &"Esophagus" else tr("%s / serosa") % name_text
 		if d > 0.92:
 			return tr("%s / boundary") % name_text
 		if i == Patient.HEART:
@@ -339,7 +401,11 @@ func _describe(point_3d: Vector3) -> String:
 			if d < 0.43:
 				return tr("%s / sinus") % name_text
 			return (tr("%s / medulla") if d < 0.72 else tr("%s / cortex")) % name_text
-		return tr("Bladder / fluid") if i == 4 else name_text
+		if organ in [&"Bladder", &"Gallbladder", &"LeftUreter", &"RightUreter", &"Urethra"]:
+			return tr("%s / fluid") % name_text
+		if organ in [&"Aorta", &"VenaCava", &"PortalVein"]:
+			return tr("%s / lumen") % name_text
+		return name_text
 	if wall > 0.97:
 		return tr("Skin")
 	if wall > 0.90:
@@ -370,8 +436,20 @@ func _show_sample(pixel: Vector2) -> void:
 	patient.cursor.visible = anatomy.button_pressed and sample != Vector3.INF
 	if sample != Vector3.INF:
 		patient.cursor.position = sample
+	if anatomy.button_pressed and freeze.button_pressed:
+		_redraw_patient()
+	_update_readout(sample)
+	ruler.queue_redraw()
+
+
+func _update_readout(sample: Vector3) -> void:
+	var legend := layers.button_pressed and not measure.button_pressed and sample == Vector3.INF
+	$Legend.visible = legend
+	readout.visible = not legend
+	if legend:
+		return
 	if marks.size() == 2:
-		var length_cm := _sample(marks[0]).distance_to(_sample(marks[1])) * patient.cm_per_unit
+		var length_cm := _sample(marks[0]).distance_to(_sample(marks[1])) * Patient.CM_PER_UNIT
 		readout.text = tr("Distance: %s cm   /   Click to start a new measurement.") % _decimal("%.2f" % length_cm)
 	elif measure.button_pressed:
 		readout.text = "Click the second point." if marks.size() == 1 else "Click two points in the frozen sector."
@@ -379,12 +457,9 @@ func _show_sample(pixel: Vector2) -> void:
 		var distance := sample.distance_to(patient.contact)
 		if patient.probe_type == Patient.Probe.LINEAR:
 			distance = (sample - patient.contact).dot(patient.beam)
-		readout.text = tr("%s    /    %s cm deep") % [_describe(sample), _decimal("%.2f" % (distance * patient.cm_per_unit))]
-	elif layers.button_pressed:
-		readout.text = "Peach: skin   /   Gold: fat   /   Red: muscle   /   Hover for organ layers"
+		readout.text = tr("%s    /    %s cm deep") % [_describe(sample), _decimal("%.2f" % (distance * Patient.CM_PER_UNIT))]
 	else:
-		readout.text = "Hover to identify tissue. Use Layers for a color map."
-	ruler.queue_redraw()
+		readout.text = "Point to tissue to see its name and depth."
 
 
 func _quarter_turn() -> void:
@@ -398,22 +473,23 @@ func _auto_image() -> void:
 	sliders[3].set_value_no_signal(50)
 	sliders[5].set_value_no_signal(60)
 	var offset: Vector3 = patient.centers[target.selected] - patient.contact
-	var focus_depth := offset.dot(patient.beam) * patient.cm_per_unit
+	var focus_depth := offset.dot(patient.beam) * Patient.CM_PER_UNIT
 	sliders[4].set_value_no_signal(100 * focus_depth / sliders[2].value)
-	smooth_image.button_pressed = true
-	_refresh()
+	smooth_image.set_pressed_no_signal(true)
+	_refresh(false)
 
 
 func _locate() -> void:
 	var center: Vector3 = patient.centers[target.selected]
 	point = Vector2(center.x, center.z)
-	_reset_controls()
+	_update_isolation()
+	_reset_controls(true)
 
 
 func _reset() -> void:
 	point = patient.start
 	var cardiac := patient.probe_type == Patient.Probe.PHASED
-	target.selected = Patient.HEART if cardiac else 4
+	target.selected = Patient.HEART if cardiac else Patient.BLADDER
 	if cardiac:
 		var center: Vector3 = patient.centers[Patient.HEART]
 		point = Vector2(center.x, center.z)
@@ -424,23 +500,30 @@ func _reset() -> void:
 	_reset_controls()
 
 
-func _reset_controls() -> void:
+func _reset_controls(guided := false) -> void:
 	freeze.button_pressed = false
 	tgc_button.button_pressed = false
-	flip.button_pressed = false
-	smooth_image.button_pressed = false
+	flip.set_pressed_no_signal(false)
+	smooth_image.set_pressed_no_signal(false)
 	for band in bands:
 		band.set_value_no_signal(0)
-	var defaults := [0, 0, Patient.INITIAL_DEPTH[patient.profile], 50, 50, 60]
+	var depth: int = Patient.INITIAL_DEPTH[patient.profile]
+	if guided:
+		patient.place(point, 0, 0)
+		var distance := (patient.contact.y - patient.centers[target.selected].y) * Patient.CM_PER_UNIT
+		depth = maxi(depth, ceili(distance + 1.0))
+	var defaults := [0, 0, depth, 50, 50, 60]
 	for i in sliders.size():
 		sliders[i].set_value_no_signal(defaults[i])
-	ruler.queue_redraw()
 	_refresh()
 
 
 func _set_frozen(enabled: bool) -> void:
 	dragging = false
-	freeze.text = "Resume   [Space]" if enabled else "Freeze   [Space]"
+	status.theme_type_variation = &"Frozen" if enabled else &"Live"
+	status.text = "FROZEN" if enabled else "LIVE"
+	freeze.icon = freeze.get_theme_icon("play" if enabled else "pause", "Button")
+	freeze.text = "Resume" if enabled else "Freeze"
 	if not enabled:
 		measure.button_pressed = false
 	else:
@@ -450,6 +533,8 @@ func _set_frozen(enabled: bool) -> void:
 
 func _input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
+		return
+	if target.menu.visible or $CreditsDialog.visible:
 		return
 	match event.keycode:
 		KEY_Q, KEY_E:
@@ -467,15 +552,13 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-func _refresh() -> void:
-	var depth := sliders[2].value / patient.cm_per_unit
-	var kind := patient.probe_type
-	scan.set_shader_parameter("linear_array", kind == Patient.Probe.LINEAR)
-	scan.set_shader_parameter("linear_width", Patient.WIDTH_CM[kind] / patient.cm_per_unit)
-	scan.set_shader_parameter("near_radius", Patient.NEAR_RADII[kind])
-	scan.set_shader_parameter("aperture", Patient.APERTURES[kind])
-	patient.place(point, deg_to_rad(sliders[0].value), deg_to_rad(sliders[1].value))
-	patient.update_beam(depth, freeze.button_pressed)
+func _refresh(update_probe := true) -> void:
+	outside_scan = false
+	if update_probe:
+		patient.place(point, deg_to_rad(sliders[0].value), deg_to_rad(sliders[1].value))
+		patient.update_beam(sliders[2].value / Patient.CM_PER_UNIT, freeze.button_pressed)
+		_redraw_patient()
+	scan_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var locked := freeze.button_pressed or layers.button_pressed
 	b_mode.button_pressed = not layers.button_pressed
 	quarter_turn.disabled = freeze.button_pressed
@@ -495,23 +578,27 @@ func _refresh() -> void:
 	scan.set_shader_parameter("smooth_image", smooth_image.button_pressed)
 	scan.set_shader_parameter("flip", flip.button_pressed)
 	scan.set_shader_parameter("layers", layers.button_pressed)
-	scan.set_shader_parameter("contact", patient.contact)
-	scan.set_shader_parameter("lateral", patient.lateral)
-	scan.set_shader_parameter("beam", patient.beam)
-	scan.set_shader_parameter("depth", depth)
 	scan.set_shader_parameter("gain", sliders[3].value / 50.0)
-	status.text = "FROZEN" if freeze.button_pressed else "LIVE"
 	for i in sliders.size():
 		values[i].text = str(int(sliders[i].value)) + UNITS[i]
 	_show_sample(hover)
+	_update_feedback()
+
+
+func _update_feedback() -> void:
 	var offset: Vector3 = patient.centers[target.selected] - patient.contact
 	var distance := offset.dot(patient.beam)
-	var error := (offset - distance * patient.beam).length() * patient.cm_per_unit
-	if distance < 0 or error > 0.1 * patient.cm_per_unit:
+	var error := (offset - distance * patient.beam).length() * Patient.CM_PER_UNIT
+	# A one-centimeter tolerance alone would mark a near miss on a ureter as centered.
+	var closest := patient.contact + patient.beam * distance
+	var aligned := false
+	if distance < 0 or error > 1.0 or patient.field_distance(target.selected, closest) > 1.0:
 		feedback.text = tr("Move or tilt the probe. Center line is %s cm off target.") % _decimal("%.1f" % error)
-	elif distance > depth:
+	elif distance * Patient.CM_PER_UNIT > sliders[2].value:
 		feedback.text = "Aligned. Increase depth to include the target center."
 	elif sliders[3].value < 15:
 		feedback.text = "Aligned. Raise gain to see the echoes."
 	else:
-		feedback.text = tr("%s centered. Rotate to compare sections.") % tr(Patient.NAMES[target.selected])
+		aligned = true
+		feedback.text = tr("%s centered. Rotate to compare sections.") % tr(Patient.names[target.selected])
+	feedback.modulate = MINT if aligned else AMBER

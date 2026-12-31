@@ -4,6 +4,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, depth_test_disabled, shad
 #include "res://scripts/section.gdshaderinc"
 
 uniform bool frozen;
+uniform int isolated_target = -1;
 uniform mat4 scan_plane;
 varying vec3 patient_point;
 
@@ -24,4 +25,7 @@ void fragment() {
 	float pulse = frozen ? 0.0 : 1.0 - smoothstep(0.0, 0.035, abs(r - fract(TIME * 0.72)));
 	ALBEDO = border ? vec3(0.10, 1.0, 0.86) : mix(tint, vec3(0.62, 1.0, 1.0), pulse);
 	ALPHA = border ? 1.0 : min(1.0, (id >= 0 ? 0.94 : 0.44) + pulse);
+	if (isolated_target >= 0 && isolated_target != id) {
+		ALPHA = border ? 0.38 : 0.06;
+	}
 }

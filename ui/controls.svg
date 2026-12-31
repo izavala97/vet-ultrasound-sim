@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="20" viewBox="0 0 360 20" fill="none" stroke="#fff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(0)"><path d="M3 6a7.4 7.4 0 1 1-.2 7M3 2v5h5"/></g>
+  <g transform="translate(20)"><circle cx="10" cy="10" r="7.8"/><path d="M2 10h16M10 2c-4.7 4.3-4.7 11.7 0 16 4.7-4.3 4.7-11.7 0-16Z"/></g>
+  <g transform="translate(40)"><path d="m10 1.5 7.5 4.2v8.6L10 18.5l-7.5-4.2V5.7L10 1.5ZM3 6l7 4 7-4m-7 4v8"/></g>
+  <g transform="translate(60)"><path d="M2 10h4l2.4-7 3.5 14 2.1-7h4"/></g>
+  <g transform="translate(80)"><circle cx="8.3" cy="8.3" r="5.9"/><path d="m13 13 4.6 4.6M6 8.3h4.6m-2.3-2.2v4.4"/></g>
+  <g transform="translate(100)"><path d="m10 2 8 4-8 4-8-4 8-4ZM2 10l8 4 8-4M2 14l8 4 8-4"/></g>
+  <g transform="translate(120)"><path d="M10 2 2 14q8 7 16 0L10 2ZM6 9q4 3 8 0M4 12q6 5 12 0"/></g>
+  <g transform="translate(140)"><path d="M2 13 13 2l5 5L7 18zM5 10l2.2 2.2M8 7l1.5 1.5M11 4l2.2 2.2"/></g>
+  <g transform="translate(160)"><circle cx="10" cy="10" r="5.9"/><circle cx="10" cy="10" r="1.7"/><path d="M10 1v3m0 12v3M1 10h3m12 0h3"/></g>
+  <g transform="translate(180)"><path d="M3 10a7 7 0 1 1 7 7H4m3-3-3 3 3 2M10 6v5h4"/></g>
+  <g transform="translate(200)" stroke-width="3.3"><path d="M6.5 4v12m7-12v12"/></g>
+  <g transform="translate(220)"><path fill="#fff" d="M5 3v14l11-7Z"/></g>
+  <g transform="translate(240)"><path d="m5 8 5 5 5-5"/></g>
+  <g transform="translate(260)"><circle cx="10" cy="10" r="5.3" fill="#fff" stroke="none"/></g>
+  <g transform="translate(280)"><path d="m5 5 10 10m0-10L5 15"/></g>
+  <g transform="translate(300)"><path d="M2 9h4l3-3v8l-3-3H2Zm16 0h-4l-3-3v8l3-3h4Z"/></g>
+  <g transform="translate(320)"><path d="m10 2 1.7 5.2L17 9l-5.3 1.7L10 16l-1.7-5.3L3 9l5.3-1.8ZM16 14v4m-2-2h4"/></g>
+  <g transform="translate(340)"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5m0-8v.3"/></g>
+</svg>

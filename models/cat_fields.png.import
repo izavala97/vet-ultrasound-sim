@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dg217tiqkqlgx"
+path="res://.godot/imported/cat_fields.png-a8e96b1ead80ac66e9f41cb98645e6bc.image"
+
+[deps]
+
+source_file="res://models/cat_fields.png"
+dest_files=["res://.godot/imported/cat_fields.png-a8e96b1ead80ac66e9f41cb98645e6bc.image"]
+
+[params]
+

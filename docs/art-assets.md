@@ -1,28 +1,37 @@
-# Procedural art and anatomy
+# Patient models and anatomy
 
-The Border Collie and convex transducer use original Blender models. The other three patients, three probes, table and six illustrative organ volumes still use Godot primitives. The committed GLBs are sufficient for playing, testing and exporting. No external assets, scanner images, Blender installation or MCP connector are required at runtime.
+The simulator has two patients: a **15 kg dog** and a **4 kg cat**. These are illustrative builds, not a clinical model of body mass. Both use 10 simulated centimeters per Godot unit. Their proportions and internal anatomy differ; the cat is not a uniformly scaled dog. The top camera spans 106 cm at rest, and the 10 cm reference and probe do not change when switching patients.
 
-## Editing the pilot
+![Patient and anatomy previews](../art/patients/Patients.png)
 
-From the project root, run `blender --background --factory-startup --python-exit-code 1 --python art/pilot.py` with Blender 4.5 LTS to regenerate both `art/*_base.blend` masters and `models/*.glb` pilot exports. Save hand edits under a different name before regenerating. The `art` folder is excluded from Godot. Export manual revisions as GLB with Y up, active vertex colors and no animations. Paint uses the `Coat` vertex color attribute instead of texture maps. Keep the four patient objects (`Torso`, `Head`, `Legs`, `Tail`) and two probe objects (`Lens`, `Grip`) at the origin with identity transforms.
+See [sources, modifications and licenses](../art/SOURCES.md). The Blender masters are excluded from Godot. The runtime models use the GLBs, scan images and their import settings in `models/`; no Blender, MCP or access to asset websites is needed to run or export the game.
 
-Append `-- --collie-only` to the Blender command to rebuild the patient without overwriting the probe.
+## Editing the patients
 
-Authoring coordinates are Godot X (head to tail), Y (up), Z (across). The generator maps these to Blender `(x, -z, y)`. Probe units represent 8 simulated cm; the convex lens spans 4.32 cm and touches the skin at its local origin. The probe pivots around that point, not a pressure-deformed footprint.
+Open [Dog.blend](../art/patients/Dog.blend) or [Cat.blend](../art/patients/Cat.blend) in Blender 5.3. Use Material Preview to see the packed coat. Hide the `Body` collection and press **Space** over the timeline to preview the animated `Anatomy` collection. The 550-frame study runs at 25 fps. Work at frame 1 for the resting pose. Inspect `Heart/Chambers` by hiding the heart shell. The four separate cavities are baked into the heart's scan field, not rendered as an additional target.
 
-`models/collie.json` defines the torso half-length and three sections as `[center_y, vertical_radius, lateral_radius]`. Blend chest to waist over X = -0.55 to 0.85 and waist to hips over 0.85 to 1.75, then taper both radii by `sqrt(1 - (x / half_length)^2)`. Change the profile and regenerate rather than sculpting the scan surface independently. The simulator checks sampled triangle centers against the projected skin with a 1 simulated mm tolerance. This checks alignment, not medical accuracy.
+The 30 direct children of `Organs` use the [target names](../models/targets.json) in PascalCase. Their origins are guided landmarks inside the meshes, not necessarily the box centers. Keep the target order stable: the material classifications and the packed field layout use these indices. Keep the `Organs` collection's keyframes aligned with geometry edits. The game runs its own copy of the motion, not the Blender timeline.
 
-| Profile | Simulated cm per model unit | Starting depth |
-| --- | ---: | ---: |
-| Chihuahua | 5 | 6 cm |
-| Border Collie | 10 | 12 cm |
-| German Shepherd | 13 | 16 cm |
-| Domestic cat | 6 | 8 cm |
+Keep `Torso`, `Head`, `Legs` and `Tail` at the shared origin, with matching edges and outward normals. Together they form one closed surface. Apply mesh rotations and scales, keep the `Organs` parent at identity, and keep the scan area clear of the limbs. Godot X increases toward the tail, Y points up from the table, and Z points to patient right; Blender coordinates are `(x, -z, y)`.
 
-These are game design values, not veterinary presets. The Collie has a shaped abdomen; the other profiles use constant sections yielding an ellipsoid. All four still share the same illustrative organ layout. The default top camera spans 97 simulated centimeters and widens when orbiting toward the ends of the table. In normalized coordinates, both camera width and probe geometry scale inversely with centimeters per model unit, keeping the physical probe size constant. The projected skin, organ overlay and shader use the same model coordinates.
+Save changes to the masters, then run from the project root:
 
-The cardiac exercise scales a single ellipsoid on a repeating 0.8-second cycle. The same factor drives the 3D heart, section, hover labels and grayscale image. Freeze pauses this animation. This illustrates motion, not cardiac physiology.
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --factory-startup --disable-autoexec --python-exit-code 1 --python art\export_patients.py
+```
 
-`scripts/collie.gdshader` shades the Collie's vertex paint and draws the torso markings in local coordinates. `scripts/coat.gdshader` shades the remaining procedural patients.
+This rebuilds both GLBs and both `*_fields.png` images without saving over the masters. Keep the scan sheets imported as **Image** (lossless 8-bit grayscale), not as color textures. The GLB import settings use mesh compression, automatic levels of detail and Basis Universal coat textures. Do not enable animation import, baked lighting or duplicate shadow meshes. Blender retains the full-resolution maps and preview actions.
 
-`scripts/section.gdshaderinc` classifies sampled positions for both the 3D fan (`scripts/beam.gdshader`) and the sector display (`scripts/scan.gdshader`). The overlay remains visible through intervening geometry for teaching. Wall bands and concentric kidney regions are illustrations. B-mode assigns synthetic brightness to boundaries, tissue, fluid and kidney centers and adds spatial speckle. There is no wave propagation, acoustic shadowing, pressure, breathing, pathology, Doppler or calibrated measurement. Replacing visible meshes alone will not update the scan geometry.
+Reimport in Godot and run the [simulator checks](development.md#verification). Moving or scaling an organ along its axes in Godot moves its field too, but sculpting, rotating or changing the topology requires a new bake.
+
+## How the scan is registered
+
+The probe contacts the actual torso triangles. The exporter packs 30 separate 64³ fields and a double-width body field into a 4 × 4 × 2 grid. The resulting 256 × 256 × 128 volume is stored as 128 slices on a 16 × 8 sheet. Each field spans its mesh's local bounding box. The 3D beam and scan share `scripts/section.gdshaderinc`; cursor labels sample the same data in `scripts/patient.gd`. A normalized distance of 1 marks the surface. Values below 0.68 in the heart field mark the four blood pools. Renal and digestive wall bands are schematic.
+
+`advance_motion` computes every pose from rest, not from the previous frame. Both image shaders receive the updated box centers and radii. The stomach, duodenum and small intestine also deform in `gut.gdshader`; the inverse deformation in the field lookup keeps the beam and pointer registered. Pulse periods are 0.8 s (dog) and 0.48 s (cat), respiration periods 3.6 s and 2.8 s, and digestive wave periods 13, 12 and 22 s. These are design choices, not normal ranges.
+
+The [anatomical references](../art/SOURCES.md) inform shape and position, not clinical accuracy. This is not an exhaustive atlas. Branching vessels and ducts are simplified, only representative bowel loops and nodal groups are included, and body-wall bands do not model individual muscles or ribs. B-mode simulates brightness and speckle, not acoustic propagation, lung or gas artifacts, pressure, pathology or Doppler.
+
+## Probes
+
+The convex probe uses `art/convex_base.blend`. Regenerating it with `blender -b --factory-startup --python-exit-code 1 --python art/convex.py` overwrites **only** the convex master and GLB. Save hand edits separately. Keep `Lens` and `Grip` at the origin with active `Coat` vertex colors. One probe unit represents 8 simulated cm; the convex lens spans 4.32 cm and pivots at the contact point. The other probes are Godot scenes.
